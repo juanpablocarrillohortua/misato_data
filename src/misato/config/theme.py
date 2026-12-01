@@ -93,6 +93,35 @@ class CorrelationPanel:
 
 
 @dataclass(frozen=True)
+class PCAPanel:
+    """Sizes of the PCA charts."""
+
+    scree_figsize: tuple[float, float] = (13.0, 5.0)
+    loadings_figsize: tuple[float, float] = (14.0, 5.0)
+    ppca_figsize: tuple[float, float] = (16.0, 6.5)
+    dpi: int = 120
+    suptitle_size: float = 14.0
+    title_size: float = 12.0
+    title_pad: float = 12.0
+    label_size: float = 11.0
+    label_pad: float = 10.0
+    tick_size: float = 9.0
+    value_size: float = 9.0
+    bar_alpha: float = 0.75
+    pair_alpha: float = 0.85
+    pair_width: float = 0.35
+    line_width: float = 2.0
+    marker_size: float = 7.0
+    threshold_width: float = 1.5
+    zero_line_width: float = 0.8
+    headroom: float = 0.08
+    loadings_annotation_size: float = 7.0
+    ppca_annotation_size: float = 8.0
+    #: Second, stricter variance threshold drawn on the cumulative panel.
+    strict_threshold: int = 95
+
+
+@dataclass(frozen=True)
 class Theme:
     """Sizes and roles shared by every static chart."""
 
@@ -152,6 +181,7 @@ class Theme:
     normality: NormalityPanel = field(default_factory=NormalityPanel)
     intervals: IntervalPanel = field(default_factory=IntervalPanel)
     correlation: CorrelationPanel = field(default_factory=CorrelationPanel)
+    pca: PCAPanel = field(default_factory=PCAPanel)
 
 
 THEME = Theme()

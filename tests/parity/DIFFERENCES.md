@@ -132,3 +132,14 @@ golden.
 | Influence columns are `studentized_residual`, `leverage`, `cooks_distance` (both in `influence_metrics` and `influence_table`, which now share one computation and one set of limits) | Legacy computed the same measures twice under two naming schemes |
 | `influence_metrics` returns a named tuple `(table, outliers_y, high_leverage, influential)` | Self-describing; still unpacks like the legacy tuple |
 | A non-model argument raises `TypeError` | Validation at the boundary |
+
+### pca (`pca_plots` → `misato.diagnostics.pca`, `misato.plots.diagnostics`)
+
+| Difference | Reason |
+|---|---|
+| `plot_scree(model, feature_names, threshold_cum=)` is `plots.diagnostics.scree(model, labels, threshold=)` and returns the axes (was `(fig, axes)`) | One calling contract |
+| `plot_scree` printed component-selection advice and the Kaiser count; the count is `diagnostics.pca.kaiser_count(model)`, the advice text is gone | Results are values, not prints |
+| `plot_loadings(...)` returned `(loadings, (fig, axes))`; now `diagnostics.pca.loadings(model, names)` and `plots.diagnostics.loadings_chart(model, names, pc_x=, pc_y=)` | Computation and drawing are separate |
+| `plot_ppca_matrices(W, C, names)` is `plots.diagnostics.ppca_chart(W, C, names)`; the labelled matrices are `diagnostics.pca.ppca_matrices` | Same |
+| An unknown `pc_x` / `pc_y` raises `KeyError` naming the components | Legacy failed inside pandas |
+| `diagnostics.pca.explained_variance(model)` exposes the table the scree draws | It is a result in its own right |

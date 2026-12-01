@@ -19,25 +19,11 @@ from matplotlib.colors import Colormap
 from misato._core.i18n import t
 from misato.config import palettes
 from misato.config.theme import THEME
-from misato.plots._base import axes_or_new
+from misato.plots._base import axes_or_new, diverging_cmap
 from misato.stats import correlation
 from misato.stats.correlation import Method
 
 P = THEME.correlation
-
-
-def _diverging() -> Colormap:
-    low, high = palettes.DIVERGING_HUES
-    cmap = sns.diverging_palette(
-        low,
-        high,
-        s=palettes.DIVERGING_SATURATION,
-        l=palettes.DIVERGING_LIGHTNESS,
-        as_cmap=True,
-    )
-    if not isinstance(cmap, Colormap):  # seaborn is untyped
-        raise TypeError("seaborn did not return a colormap")
-    return cmap
 
 
 def _cell_text(value: float, decimals: int) -> str:
@@ -92,7 +78,7 @@ def corr_matrix(
         annot=labels,
         fmt="",
         annot_kws={"weight": "bold"},
-        cmap=palette or _diverging(),
+        cmap=palette or diverging_cmap(),
         vmin=-limit,
         vmax=limit,
         center=0,
@@ -153,7 +139,7 @@ def target_correlation(
         values.to_frame(target),
         annot=True,
         fmt=".2f",
-        cmap=_diverging(),
+        cmap=diverging_cmap(),
         vmin=-1,
         vmax=1,
         center=0,

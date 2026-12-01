@@ -15,6 +15,7 @@ import matplotlib.ticker as mtick
 import numpy as np
 import seaborn as sns
 from matplotlib.axes import Axes
+from matplotlib.colors import Colormap
 from matplotlib.container import BarContainer
 from matplotlib.figure import Figure
 from numpy.typing import ArrayLike
@@ -127,3 +128,18 @@ def hue_legend(ax: Axes, title: str) -> None:
         fontsize=THEME.legend_size,
     )
     legend.get_title().set(fontweight="bold", color=THEME.ink)
+
+
+def diverging_cmap() -> Colormap:
+    """The package's diverging map for signed values centred on zero."""
+    low, high = palettes.DIVERGING_HUES
+    cmap = sns.diverging_palette(
+        low,
+        high,
+        s=palettes.DIVERGING_SATURATION,
+        l=palettes.DIVERGING_LIGHTNESS,
+        as_cmap=True,
+    )
+    if not isinstance(cmap, Colormap):  # seaborn is untyped
+        raise TypeError("seaborn did not return a colormap")
+    return cmap
