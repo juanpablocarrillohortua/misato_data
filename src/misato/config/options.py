@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 
@@ -22,6 +23,9 @@ class _Option:
 
 _REGISTRY: dict[str, _Option] = {
     "locale": _Option("es", lambda v: v in {"es", "en"}, "'es' or 'en'"),
+    "cache_dir": _Option(
+        ".misato_cache", lambda v: isinstance(v, str | Path), "a str or Path"
+    ),
 }
 
 _values: dict[str, Any] = {name: opt.default for name, opt in _REGISTRY.items()}

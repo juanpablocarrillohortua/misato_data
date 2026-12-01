@@ -112,3 +112,6 @@ too_few_groups = "fewer than 2 groups with n>={n_min}"
 too_few_levels = "fewer than 2 levels with n>={n_min}"
 no_data = "no data or constant variable"
 too_small = "sample too small or constant variable"
+
+[multicollinearity]
+zero_variance = "zero variance"

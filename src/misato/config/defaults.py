@@ -66,3 +66,9 @@ COCHRAN_MAX_PCT: Final = 20
 RESIDUAL_MIN: Final = 2.0
 #: Most cells listed in a residual post-hoc.
 MAX_POSTHOC_CELLS: Final = 6
+
+# --- Multicollinearity --------------------------------------------------
+#: Usual rule of thumb: a VIF above this flags a predictor.
+VIF_HIGH: Final = 10.0
+#: Classic condition-index threshold for near collinearity.
+CONDITION_HIGH: Final = 30.0

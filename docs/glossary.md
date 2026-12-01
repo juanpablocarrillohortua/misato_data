@@ -46,3 +46,5 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `cat_cat_dep.hub_pruebas_cat_cat(df, var_base, vars_cat)` | `misato.stats.association.categorical(df, target, features)` |
 | `cat_num_dep.hub_pruebas_num_cat(df, var_num, vars_cat)` | `misato.stats.association.numeric_by_category(df, target, features)` |
 | `target_against_features.test_features_against_target(df, feature_variables, target_variable, tipos=)` | `misato.stats.association.against_target(df, target, features, kinds=)` |
+| `vif_resume.vif_table(df, target_variable, feature_variables, cache_path=...)` | `misato.cache.cached(...)(misato.diagnostics.multicollinearity.vif)(df, target, features)` |
+| `cache.cached(cache_dir=...)` / `cache.content_hash(...)` | `misato.cache.cached(cache_dir=None)` / `misato.cache.content_hash(...)` |

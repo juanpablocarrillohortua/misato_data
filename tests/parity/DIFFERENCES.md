@@ -108,3 +108,14 @@ golden.
 | A missing column raises `KeyError` (legacy: `ValueError` in the target hub) | Consistent validation |
 | Group normality catches only `ValueError` from scipy (legacy caught every `Exception`) | A broad except hides real bugs |
 | Kept as in legacy: `against_target` computes Cramér's V from the Yates-corrected chi-square on 2x2 tables, while `categorical` uses the uncorrected one | Parity; both behaviours are documented, not silently changed |
+
+### multicollinearity and cache (`vif_resume`, `cache` → `misato.diagnostics.multicollinearity`, `misato.cache`)
+
+| Difference | Reason |
+|---|---|
+| `vif_table(df, target_variable, feature_variables, cache_path, refresh, verbose)` is `vif(df, target, features)`; its private pickle cache is gone, wrap it with `misato.cache.cached` instead | One caching mechanism for the package |
+| Columns are `variable`, `vif`, `dropped`, `high` (legacy `Variable`, `VIF`, `descartada`, `alto`) | English identifiers |
+| Zero-variance, rank-deficiency and condition-index notices are `UserWarning`s, not `print` | Callers can filter or escalate them |
+| `cached` logs to the `misato.cache` logger instead of printing; `cache_dir` defaults to the `cache_dir` option | No print side effects |
+| `condition_index(df, features)` is public | It is a diagnostic in its own right |
+| `content_hash` is byte-identical to the legacy one | Existing cache files stay valid |

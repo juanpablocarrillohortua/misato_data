@@ -112,3 +112,6 @@ too_few_groups = "menos de 2 grupos con n>={n_min}"
 too_few_levels = "menos de 2 niveles con n>={n_min}"
 no_data = "sin datos o variable constante"
 too_small = "muestra insuficiente o variable constante"
+
+[multicollinearity]
+zero_variance = "varianza cero"
