@@ -50,3 +50,19 @@ KENDALL_MAX: Final = 20_000
 KENDALL_SEED: Final = 0
 #: Seed of the mutual-information estimator.
 RELEVANCE_SEED: Final = 42
+
+# --- Association tests ------------------------------------------------
+#: Smallest group (or table margin) a dependence test keeps.
+N_MIN: Final = 3
+#: Whole-number columns with at most this many values count as categorical.
+MAX_CATEGORIES: Final = 10
+#: Group normality uses Shapiro-Wilk below this n, D'Agostino-Pearson above.
+GROUP_SHAPIRO_MAX_N: Final = 50
+#: Expected cell count below which chi-square is doubtful (Fisher on 2x2).
+MIN_EXPECTED: Final = 5
+#: Cochran: at most this share (%) of cells may expect fewer than MIN_EXPECTED.
+COCHRAN_MAX_PCT: Final = 20
+#: Standardised residual above which a cell is reported as notable.
+RESIDUAL_MIN: Final = 2.0
+#: Most cells listed in a residual post-hoc.
+MAX_POSTHOC_CELLS: Final = 6

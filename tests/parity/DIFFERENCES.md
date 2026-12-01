@@ -96,3 +96,15 @@ golden.
 | `target` has no default (legacy defaulted to `"is_popular"`) | That was the dataset of the original project |
 | A non-numeric target raises `TypeError` | Consistent with the other numeric checks |
 | Relevance needs the `ml` extra; a missing scikit-learn raises `ImportError` naming it | Optional dependencies are lazy |
+
+### association (`cat_cat_dep`, `cat_num_dep`, `target_against_features` → `misato.stats.association`)
+
+| Difference | Reason |
+|---|---|
+| `hub_pruebas_cat_cat(df, var_base, vars_cat)` is `categorical(df, target, features)`; `hub_pruebas_num_cat(df, var_num, vars_cat)` is `numeric_by_category(df, target, features)`; `test_features_against_target(df, feature_variables, target_variable)` is `against_target(df, target, features)` | One argument order: data, target, features |
+| The numeric-across-groups path, group normality rule and both post-hoc procedures exist once (legacy copied them between two files) | One decision in one place |
+| Result columns are English (see `tests/parity/test_association.py` for the exact map); kinds are `categorical` / `discrete` / `continuous` and `kinds=` replaces `tipos=` | English identifiers |
+| Text cells (test names, decisions, conclusions, post-hoc) come from the locale; Spanish by default, so values are unchanged | User-facing text lives in locales |
+| A missing column raises `KeyError` (legacy: `ValueError` in the target hub) | Consistent validation |
+| Group normality catches only `ValueError` from scipy (legacy caught every `Exception`) | A broad except hides real bugs |
+| Kept as in legacy: `against_target` computes Cramér's V from the Yates-corrected chi-square on 2x2 tables, while `categorical` uses the uncorrected one | Parity; both behaviours are documented, not silently changed |

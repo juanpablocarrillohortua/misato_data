@@ -17,6 +17,8 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | **mode** | How a normality analysis treats the scale: `identity`, `log_scale` (axis only, data untouched) or `log_transformation` (data replaced by log10). |
 | **neg_strategy** | What a log transformation does with values <= 0: `shift`, `signed` or `drop`. |
 | **report** | A computation result a chart draws, e.g. `NormalityReport`. |
+| **kind** | How a column is treated by tests: `categorical`, `discrete` (whole numbers, many values) or `continuous` (`_core.kinds.infer_kind`). |
+| **target / features** | The variable explained and the ones tested against it; statistical functions take `(df, target, features)`. |
 | **golden** | The captured legacy output a parity test compares against. |
 
 ## Legacy → misato
@@ -41,3 +43,6 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `mutual_inf_plot.calcular_informacion_mutua(...)` | `misato.stats.relevance.mutual_information(...)` |
 | `mutual_inf_plot.calcular_score_relevancia(..., pesos)` | `misato.stats.relevance.relevance(..., weights=)` |
 | `mutual_inf_plot.graficar_score_relevancia(df_score, ...)` | `misato.plots.correlation.relevance(score, ...)` |
+| `cat_cat_dep.hub_pruebas_cat_cat(df, var_base, vars_cat)` | `misato.stats.association.categorical(df, target, features)` |
+| `cat_num_dep.hub_pruebas_num_cat(df, var_num, vars_cat)` | `misato.stats.association.numeric_by_category(df, target, features)` |
+| `target_against_features.test_features_against_target(df, feature_variables, target_variable, tipos=)` | `misato.stats.association.against_target(df, target, features, kinds=)` |
