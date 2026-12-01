@@ -89,3 +89,7 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--import-mode=importlib", "-ra"]
+filterwarnings = [
+    # seaborn 0.13 passes matplotlib's deprecated `vert=` to boxplot; not ours to fix.
+    "ignore:vert. bool was deprecated:matplotlib._api.deprecation.MatplotlibDeprecationWarning",
+]

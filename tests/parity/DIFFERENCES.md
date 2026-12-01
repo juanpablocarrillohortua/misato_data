@@ -55,3 +55,11 @@ Each unit appends its own rows here when it lands.
 Each legacy case now runs after `matplotlib.rcdefaults()`: legacy modules
 call `sns.set_theme` globally, which otherwise leaked into every later
 golden.
+
+### comparison (`bivaraite_boxplot` → `misato.plots.comparison`)
+
+| Difference | Reason |
+|---|---|
+| `plot_segmented_boxplot(df, num_col, cat_col, show_points=, x_rotation=)` is `boxplot(df, x, by, points=, rot=)`; it returns the Axes and accepts `ax=` | Same contract as every chart; legacy returned `None` after `plt.show()` |
+| Point jitter is seeded (`random_state=0`) and numpy's global RNG state is restored afterwards | Legacy jitter was unseeded, so the chart changed on every call |
+| Only the value coordinate of the points is compared | Legacy jitter was random |

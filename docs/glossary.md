@@ -8,6 +8,7 @@ Domain terms used in misato, and the legacy name each public object replaces.
 |---|---|
 | **x** | The column whose categories (or bins) form the bars or the horizontal axis. |
 | **hue** | A second column that splits each `x` group into one bar or line per level. |
+| **by** | A category whose levels are compared side by side on one axis (`boxplot`). |
 | **segment** | A column with one small-multiple panel per level (`segmented_bars`). |
 | **norm** | Which total a percentage is taken over: each `x` group, each `hue` level / `segment`, or `all`. |
 | **labels** | Text written on each bar: `none`, `count`, `pct`, or `both`. |
@@ -25,3 +26,4 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `fancy_hist.fancy_hist(df, x, ...)` | `misato.plots.distribution.hist(df, x)` |
 | `fancy_hist.plot_num_relation(df, x, hue, ...)` | `misato.plots.distribution.hist(df, x, hue)` |
 | `category_vs_numeric_plot.plot_faceted_histograms(df, num_col, cat_col)` | `misato.plots.distribution.faceted_hist(df, x, segment)` |
+| `bivaraite_boxplot.plot_segmented_boxplot(df, num_col, cat_col, ...)` | `misato.plots.comparison.boxplot(df, x, by)` |

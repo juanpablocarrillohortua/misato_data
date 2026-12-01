@@ -52,5 +52,17 @@ class Theme:
     facet_alpha: float = 0.6
     grid_alpha: float = 0.3
 
+    box_title_size: float = 14.0
+    box_label_size: float = 11.0
+    box_label_pad: float = 10.0
+    box_width: float = 0.45
+    box_linewidth: float = 1.2
+    box_alpha: float = 0.75
+    point_alpha: float = 0.3
+    point_size: float = 3.5
+    jitter: float = 0.2
+    box_figsize: tuple[float, float] = (10.0, 6.0)
+    box_figsize_horizontal: tuple[float, float] = (10.0, 7.0)
+
 
 THEME = Theme()
