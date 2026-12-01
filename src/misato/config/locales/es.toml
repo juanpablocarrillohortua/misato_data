@@ -192,3 +192,6 @@ slider_prefix = "Condicionamos en {given} = "
 
 [geo]
 no_label = "Sin etiqueta"
+
+[missing]
+title = "Patrón de Faltantes en el df"

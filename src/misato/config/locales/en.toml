@@ -192,3 +192,6 @@ slider_prefix = "Conditioning on {given} = "
 
 [geo]
 no_label = "No label"
+
+[missing]
+title = "Missing-value pattern"

@@ -68,3 +68,4 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `geo.inside_bbox_mask / outside_bbox_mask / single_bbox_inside / count_outside_bogota` | `misato.geo.checks.inside_bbox_mask / outside_bbox_mask / point_inside / count_outside` |
 | `geo.add_landmark_distances(df_houses, df_landmarks)` | `misato.geo.distances.landmark_distances(df, landmarks)` |
 | `map_graph.create_map(df, latitude_col, longitude_col, name_col, label_col)` / `show_map` | `misato.geo.maps.create_map(df, lat, lon, name=, label=)` / `show_map` |
+| `missing_data_plot.plot_missing_data(df)` | `misato.plots.missing.missing_matrix(df)` |

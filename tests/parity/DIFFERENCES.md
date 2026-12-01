@@ -176,3 +176,10 @@ golden.
 | `add_landmark_distances(df_houses, df_landmarks)` is `distances.landmark_distances(df, landmarks)`; the haversine core is the public `nearest_km` | English, reusable |
 | `create_map(df, latitude_col, longitude_col, name_col, label_col)` is `maps.create_map(df, lat, lon, *, name=, label=)` | Shorter keyword names |
 | Missing columns raise `KeyError` before folium is touched | Validation at the boundary |
+
+### missing (`missing_data_plot` → `misato.plots.missing`)
+
+| Difference | Reason |
+|---|---|
+| `plot_missing_data(df)` is `missing_matrix(df, title=None)` and returns the matrix Axes (was `None` after `plt.show()`) | One calling contract |
+| The broad `except Exception` fallback to a hand-drawn `imshow` is gone; a missingno failure now raises | A guard that hides the crash is not a fix |

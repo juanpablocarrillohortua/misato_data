@@ -153,6 +153,17 @@ class InteractivePanel:
 
 
 @dataclass(frozen=True)
+class MissingPanel:
+    """Size of the missing-data matrix, which grows with the column count."""
+
+    min_width: int = 10
+    width_per_column: float = 0.35
+    height: int = 5
+    max_font: int = 10
+    min_font: int = 6
+
+
+@dataclass(frozen=True)
 class Theme:
     """Sizes and roles shared by every static chart."""
 
@@ -215,6 +226,7 @@ class Theme:
     pca: PCAPanel = field(default_factory=PCAPanel)
     evaluation: EvaluationPanel = field(default_factory=EvaluationPanel)
     interactive: InteractivePanel = field(default_factory=InteractivePanel)
+    missing: MissingPanel = field(default_factory=MissingPanel)
 
 
 THEME = Theme()

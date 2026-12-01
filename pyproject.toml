@@ -83,7 +83,7 @@ packages = ["misato"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["seaborn.*", "scipy.*", "statsmodels.*", "plotly.*", "folium.*", "sklearn.*", "joblib.*"]
+module = ["seaborn.*", "scipy.*", "statsmodels.*", "plotly.*", "folium.*", "sklearn.*", "joblib.*", "missingno.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
