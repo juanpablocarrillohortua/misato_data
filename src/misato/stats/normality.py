@@ -201,7 +201,7 @@ def _positive_for_log_axis(
     return positive, dropped
 
 
-def normality(
+def analyze(
     df: pd.DataFrame,
     x: Hashable,
     *,

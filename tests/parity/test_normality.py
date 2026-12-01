@@ -20,7 +20,7 @@ PLOT_ONLY = {"kde", "max_qq_points", "max_fliers", "kde_max_n", "random_state"}
 def both(col: str, **kw: Any) -> dict[str, Any]:
     """The legacy result: statistics dict plus the figure, from the two new calls."""
     stats_kw = {k: v for k, v in kw.items() if k not in PLOT_ONLY}
-    report = normality.normality(df(), col, **stats_kw).to_dict()
+    report = normality.analyze(df(), col, **stats_kw).to_dict()
     return {**report, "fig": distribution.normality_report(df(), col, **kw)}
 
 

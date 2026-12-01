@@ -3,8 +3,8 @@
 Exploratory data analysis, statistical tests and model diagnostics for pandas
 DataFrames, with one consistent look and one consistent way of calling things.
 
-> **Status:** pre-alpha. The package structure is in place; functionality is
-> being ported in.
+> **Status:** alpha (0.1.0). Ported from the original notebook helpers;
+> every public function is checked against their output (`tests/parity/`).
 
 ## Install
 
@@ -18,22 +18,42 @@ pip install "misato[all]"           # everything
 
 Python 3.11 or newer.
 
-## Usage (planned API)
+## Usage
 
 ```python
 import misato as ms
 
-ms.plots.hist(df, "price")
-ms.stats.normality(df, "price")
-ms.diagnostics.vif(df, target="price")
+ms.plots.hist(df, "area")                                  # histogram
+ms.plots.bars(df, "property_type", "is_popular", pct=True)  # grouped bars
+ms.plots.normality_report(df, "price", log_transformation=True)
 
-ms.set_option("locale", "en")       # figure text in English (Spanish by default)
+report = ms.stats.normality.analyze(df, "area")
+report.test.p_value, report.test.is_normal
+
+tests = ms.stats.association.against_target(
+    df, "is_popular", ["area", "stratum", "property_type"]
+)
+vif = ms.diagnostics.vif(df.dropna(), "price", ["area", "rooms", "stratum"])
+
+with ms.option_context(locale="en"):  # figure text in English (default "es")
+    ms.plots.boxplot(df, "area", "property_type")
 ```
 
-Every chart takes the DataFrame first, then column names, and returns the
-matplotlib `Axes`, so you can keep customising it or place it in your own
-figure with `ax=`. Colours, fonts and thresholds come from the configuration,
-so you only pass them when you want something different.
+Charts take the DataFrame first, then column names, and return the
+matplotlib `Axes` (or the panels / figure for multi-panel charts), so you can
+keep customising them or draw into your own figure with `ax=`. Statistics
+return DataFrames or small result objects. Colours, sizes, thresholds and
+the text drawn on figures come from `misato.config`, so you only pass them
+when you want something different. Nothing prints, shows or changes global
+matplotlib settings.
+
+Slow results can be cached on disk by content:
+
+```python
+from misato.cache import cached
+
+cached_vif = cached(cache_dir="cache")(ms.diagnostics.vif)
+```
 
 ## Modules
 
@@ -44,7 +64,7 @@ so you only pass them when you want something different.
 | `misato.diagnostics` | Multicollinearity (VIF), OLS regression diagnostics, PCA |
 | `misato.evaluation` | Cross-validated evaluation of classifiers |
 | `misato.plots` | Static charts: distributions, categories, comparisons, correlation, missing data |
-| `misato.interactive` | Interactive 3D joint and conditional plots |
+| `misato.interactive` | Interactive 3D joint and conditional plots, influence chart |
 | `misato.geo` | Coordinate checks, distances to landmarks, maps |
 | `misato.cache` | Disk cache for slow computations |
 
@@ -52,10 +72,14 @@ so you only pass them when you want something different.
 
 ```sh
 pip install -e ".[dev]"
-pytest
+pytest                    # behaviour, parity and architecture tests
 ruff check src tests
 mypy
 ```
+
+`docs/glossary.md` lists the domain terms and maps every function of the
+original helpers to its misato name; `tests/parity/DIFFERENCES.md` records
+every intentional difference from their output.
 
 ## License
 

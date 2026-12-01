@@ -34,7 +34,7 @@ CALLS = {
         joint.continuous_joint(df().dropna(), "area", "price", grid_size=20)
     ),
     "conditional": lambda: shown(
-        conditional.conditional(
+        conditional.conditional_surface(
             df().dropna(), "stratum", "area", grid_size=20, n_steps=6
         )
     ),

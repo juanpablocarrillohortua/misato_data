@@ -34,7 +34,7 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `fancy_hist.plot_num_relation(df, x, hue, ...)` | `misato.plots.distribution.hist(df, x, hue)` |
 | `category_vs_numeric_plot.plot_faceted_histograms(df, num_col, cat_col)` | `misato.plots.distribution.faceted_hist(df, x, segment)` |
 | `bivaraite_boxplot.plot_segmented_boxplot(df, num_col, cat_col, ...)` | `misato.plots.comparison.boxplot(df, x, by)` |
-| `triple_plot.normality_report(df, col, ...)` (numbers) | `misato.stats.normality.normality(df, x).to_dict()` |
+| `triple_plot.normality_report(df, col, ...)` (numbers) | `misato.stats.normality.analyze(df, x).to_dict()` |
 | `triple_plot.normality_report(df, col, ...)["fig"]` | `misato.plots.distribution.normality_report(df, x)` |
 | `cred_intervals.colas_iguales_exacto / hpdi_exacto / colas_iguales_mcmc / hpdi_mcmc` | `misato.stats.intervals.equal_tail / hpdi / equal_tail_mcmc / hpdi_mcmc` |
 | `cred_intervals.credible_intervals(dist, nivel)` | `misato.stats.intervals.credible_intervals(dist, level)` |
@@ -43,7 +43,7 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `corr_vector.plot_target_correlation(df, columns, target_col)` | `misato.plots.correlation.target_correlation(df, target, features)` |
 | `mutual_inf_plot.calcular_correlacion(df, target, predictoras, metodo)` | `misato.stats.correlation.with_target(df, target, features, method=, complete_cases=True)` |
 | `mutual_inf_plot.calcular_informacion_mutua(...)` | `misato.stats.relevance.mutual_information(...)` |
-| `mutual_inf_plot.calcular_score_relevancia(..., pesos)` | `misato.stats.relevance.relevance(..., weights=)` |
+| `mutual_inf_plot.calcular_score_relevancia(..., pesos)` | `misato.stats.relevance.score(..., weights=)` |
 | `mutual_inf_plot.graficar_score_relevancia(df_score, ...)` | `misato.plots.correlation.relevance(score, ...)` |
 | `cat_cat_dep.hub_pruebas_cat_cat(df, var_base, vars_cat)` | `misato.stats.association.categorical(df, target, features)` |
 | `cat_num_dep.hub_pruebas_num_cat(df, var_num, vars_cat)` | `misato.stats.association.numeric_by_category(df, target, features)` |
@@ -63,7 +63,7 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `.curvas_pr / .curva_umbral / .comparar_train_test / .matriz_confusion / .grafico_conjuntos / .grafico_parametros` | `misato.plots.evaluation.pr_curves / threshold_curve / train_test_chart / confusion_chart / sets_chart / params_chart` |
 | `join_plots / joint_plots .discrete_plot_joint(df, x_col, y_col, weights=)` | `misato.interactive.joint.discrete_joint(df, x, y, weights)` (table: `misato.stats.probability.joint_distribution`) |
 | `join_plots / joint_plots .continuous_plot_joint(df, x_col, y_col)` | `misato.interactive.joint.continuous_joint(df, x, y)` (grid: `misato.stats.probability.joint_density`) |
-| `conditional_prob.conditional_plot(df, given_col, free_col)` | `misato.interactive.conditional.conditional(df, given, free)` (slices: `misato.stats.probability.conditional_density`) |
+| `conditional_prob.conditional_plot(df, given_col, free_col)` | `misato.interactive.conditional.conditional_surface(df, given, free)` (slices: `misato.stats.probability.conditional_density`) |
 | `geo.BBox / CUNDINAMARCA_BBOX` | `misato.geo.regions.BBox / CUNDINAMARCA` |
 | `geo.inside_bbox_mask / outside_bbox_mask / single_bbox_inside / count_outside_bogota` | `misato.geo.checks.inside_bbox_mask / outside_bbox_mask / point_inside / count_outside` |
 | `geo.add_landmark_distances(df_houses, df_landmarks)` | `misato.geo.distances.landmark_distances(df, landmarks)` |

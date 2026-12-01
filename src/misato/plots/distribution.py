@@ -36,7 +36,7 @@ from misato.config.theme import THEME
 from misato.plots import _normality
 from misato.plots._annotate import bar_labels
 from misato.plots._base import Palette, axes_or_new, colors, hue_legend, style_axes
-from misato.stats.normality import normality
+from misato.stats.normality import analyze
 
 #: Percentage base with ``hue``: each bin, each ``hue`` level's histogram,
 #: or the grand total sums to 100%.
@@ -265,7 +265,7 @@ def normality_report(
 ) -> Figure:
     """Three panels (histogram | boxplot | Q-Q) with the normality verdict.
 
-    The statistics are those of :func:`misato.stats.normality.normality`
+    The statistics are those of :func:`misato.stats.normality.analyze`
     with the same arguments. Large columns are subsampled only for drawing
     (``max_qq_points``, ``max_fliers``, ``kde_max_n``); every row is tested.
 
@@ -273,7 +273,7 @@ def normality_report(
     -------
     Figure
     """
-    report = normality(
+    report = analyze(
         df, x, log_scale=log_scale, log_transformation=log_transformation,
         neg_strategy=neg_strategy, test=test, alpha=alpha,
     )

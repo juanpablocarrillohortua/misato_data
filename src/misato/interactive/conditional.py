@@ -72,7 +72,7 @@ def _scene(given: str, free: str, z_title: str, z_max: float) -> dict[str, Any]:
     }
 
 
-def conditional(
+def conditional_surface(
     df: pd.DataFrame,
     given: Hashable,
     free: Hashable,

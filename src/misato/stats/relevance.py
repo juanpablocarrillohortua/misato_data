@@ -56,7 +56,7 @@ def _min_max(values: pd.Series) -> pd.Series:
     return pd.Series(scaled, index=values.index)
 
 
-def relevance(
+def score(
     df: pd.DataFrame,
     target: Hashable,
     features: Iterable[Hashable] | None = None,

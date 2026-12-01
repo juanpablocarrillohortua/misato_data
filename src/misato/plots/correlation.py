@@ -188,7 +188,7 @@ def relevance(
     color: Any = None,
     figsize: tuple[float, float] | None = None,
 ) -> Axes:
-    """Horizontal bars of a relevance table (:func:`misato.stats.relevance.relevance`).
+    """Horizontal bars of a relevance table (:func:`misato.stats.relevance.score`).
 
     ``top_n`` keeps only the highest-scoring features.
 

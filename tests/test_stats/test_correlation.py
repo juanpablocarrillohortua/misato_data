@@ -65,19 +65,19 @@ def test_mutual_information_is_highest_for_the_informative_feature(
 def test_relevance_score_is_between_0_and_1_and_ranks_the_signal_last(
     frame: pd.DataFrame,
 ) -> None:
-    score = relevance.relevance(frame, "y", ["a", "b", "c"])
+    score = relevance.score(frame, "y", ["a", "b", "c"])
     assert score["score"].between(0, 1).all()
     assert score.index[-1] in {"a", "b"} and score.index[0] == "c"
 
 
 def test_relevance_weights_must_not_sum_to_zero(frame: pd.DataFrame) -> None:
     with pytest.raises(ValueError, match="weights"):
-        relevance.relevance(frame, "y", ["a", "c"], weights=(0.0, 0.0))
+        relevance.score(frame, "y", ["a", "c"], weights=(0.0, 0.0))
 
 
 def test_relevance_needs_a_known_target(frame: pd.DataFrame) -> None:
     with pytest.raises(KeyError, match="target"):
-        relevance.relevance(frame, "target")
+        relevance.score(frame, "target")
 
 
 def test_corr_matrix_draws_the_lower_triangle_without_the_diagonal(
@@ -88,7 +88,7 @@ def test_corr_matrix_draws_the_lower_triangle_without_the_diagonal(
 
 
 def test_relevance_chart_labels_follow_the_locale(frame: pd.DataFrame) -> None:
-    score = relevance.relevance(frame, "y", ["a", "c"])
+    score = relevance.score(frame, "y", ["a", "c"])
     with config.option_context(locale="en"):
         ax = plots.relevance(score)
     assert ax.figure.texts[0].get_text() == "Combined Relevance Score"

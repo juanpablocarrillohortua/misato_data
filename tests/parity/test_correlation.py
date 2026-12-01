@@ -29,7 +29,7 @@ def legacy_score(score: pd.DataFrame) -> pd.DataFrame:
 
 
 def relevance_analysis() -> pd.DataFrame:
-    score = relevance.relevance(
+    score = relevance.score(
         df().dropna(), "is_popular", ["area", "rooms", "stratum"], weights=(0.3, 0.7)
     )
     plots.relevance(score)
@@ -88,7 +88,7 @@ CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     ),
     "relevance_score": (
         lambda: legacy_score(
-            relevance.relevance(
+            relevance.score(
                 df().dropna(), "is_popular", ["area", "rooms", "stratum", "admin_fee"]
             )
         ),
@@ -96,7 +96,7 @@ CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     ),
     "relevance_plot": (
         lambda: plots.relevance(
-            relevance.relevance(
+            relevance.score(
                 df().dropna(), "is_popular", ["area", "rooms", "stratum"]
             ),
             top_n=2,

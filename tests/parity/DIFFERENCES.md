@@ -68,7 +68,7 @@ golden.
 
 | Difference | Reason |
 |---|---|
-| One legacy call returned the statistics and the figure; now `stats.normality.normality(df, x)` returns a `NormalityReport` (`.to_dict()` gives the legacy keys) and `plots.distribution.normality_report(df, x)` returns the `Figure` | Computation never imports matplotlib; the chart draws the report |
+| One legacy call returned the statistics and the figure; now `stats.normality.analyze(df, x)` returns a `NormalityReport` (`.to_dict()` gives the legacy keys) and `plots.distribution.normality_report(df, x)` returns the `Figure` | Computation never imports matplotlib; the chart draws the report |
 | The figure is no longer closed inside the call, and `show=` is gone | Same as every chart: the caller decides |
 | An unknown `test` raises `ValueError` listing the registered tests (`'auto'` is still accepted) | Tests are a registry (`_core/registry.py`) |
 | A transform-label field is named `data` instead of `values` | `.values` reads as the pandas attribute |
@@ -91,7 +91,7 @@ golden.
 | The two "correlation with target" functions are one, `stats.correlation.with_target(df, target, features, complete_cases=)`; `corr_vector` used pairwise rows, `calcular_correlacion` complete cases | Same computation, one flag for the only difference |
 | `plot_target_correlation(df, columns, target_col)` is `plots.correlation.target_correlation(df, target, features)` and returns the Axes (was `(fig, ax)`) | One calling contract |
 | `graficar_score_relevancia(...)` is `plots.correlation.relevance(score)`, returns the Axes, never calls `show()` | Same |
-| `analizar_relevancia_caracteristicas` is gone: `stats.relevance.relevance(...)` then `plots.correlation.relevance(score)` | Computation and drawing are separate calls |
+| `analizar_relevancia_caracteristicas` is gone: `stats.relevance.score(...)` then `plots.correlation.relevance(score)` | Computation and drawing are separate calls |
 | Result names are English: series `correlation` / `mutual_information`; score columns `correlation`, `mutual_information`, `correlation_scaled`, `mi_scaled`, `score` | English identifiers |
 | `target` has no default (legacy defaulted to `"is_popular"`) | That was the dataset of the original project |
 | A non-numeric target raises `TypeError` | Consistent with the other numeric checks |
@@ -164,7 +164,7 @@ golden.
 | Difference | Reason |
 |---|---|
 | `join_plots.py` and `joint_plots.py` (the latter an unweighted copy) are one module; both files' goldens are matched by it | One implementation |
-| `discrete_plot_joint(df, x_col, y_col, weights)` / `continuous_plot_joint(...)` / `conditional_plot(df, given_col, free_col)` are `discrete_joint(df, x, y, weights)` / `continuous_joint(df, x, y)` / `conditional(df, given, free)` and return the figure instead of calling `show()` | The caller decides when to show |
+| `discrete_plot_joint(df, x_col, y_col, weights)` / `continuous_plot_joint(...)` / `conditional_plot(df, given_col, free_col)` are `discrete_joint(df, x, y, weights)` / `continuous_joint(df, x, y)` / `conditional_surface(df, given, free)` and return the figure instead of calling `show()` | The caller decides when to show |
 | The densities and the joint table are computed in `stats.probability` (`joint_distribution`, `joint_density`, `conditional_density`) | Computation never draws |
 
 ### geo (`geo`, `map_graph` → `misato.geo.regions`, `checks`, `distances`, `maps`)
@@ -183,3 +183,10 @@ golden.
 |---|---|
 | `plot_missing_data(df)` is `missing_matrix(df, title=None)` and returns the matrix Axes (was `None` after `plt.show()`) | One calling contract |
 | The broad `except Exception` fallback to a hand-drawn `imshow` is gone; a missingno failure now raises | A guard that hides the crash is not a fix |
+
+### public surface
+
+| Difference | Reason |
+|---|---|
+| `stats.normality.normality` is `stats.normality.analyze`, `stats.relevance.relevance` is `stats.relevance.score`, `interactive.conditional.conditional` is `conditional_surface` | A function named like its module would shadow it when re-exported |
+| `import misato` loads subpackages on first use; `misato.plots`, `misato.diagnostics`, `misato.geo` and `misato.interactive` re-export their main functions | Light import, short call paths |

@@ -57,7 +57,7 @@ def test_continuous_joint_has_surface_and_two_marginals(frame: pd.DataFrame) -> 
 
 
 def test_conditional_slider_has_one_step_per_value(frame: pd.DataFrame) -> None:
-    figure = conditional.conditional(frame, "x", "y", grid_size=20, n_steps=7)
+    figure = conditional.conditional_surface(frame, "x", "y", grid_size=20, n_steps=7)
     assert len(figure.layout.sliders[0].steps) == 7
 
 
