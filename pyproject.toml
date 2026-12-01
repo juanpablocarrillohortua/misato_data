@@ -33,6 +33,11 @@ dependencies = [
     "missingno>=0.5",
 ]
 
+[project.urls]
+Homepage = "https://github.com/juanpablocarrillohortua/misato_data"
+Repository = "https://github.com/juanpablocarrillohortua/misato_data"
+Changelog = "https://github.com/juanpablocarrillohortua/misato_data/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 interactive = ["plotly>=5.18"]
 geo = ["folium>=0.15", "ipython>=8"]
@@ -56,6 +61,9 @@ path = "src/misato/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/misato"]
+
+[tool.hatch.build.targets.sdist]
+exclude = [".github", "CLAUDE.md", "tools"]
 
 [tool.ruff]
 line-length = 88

@@ -37,6 +37,10 @@ cosmic-ray exec tools/quality/cosmic-ray.toml session.sqlite
 cr-report session.sqlite --show-pending
 ```
 
+## Releasing
+
+Bump `__version__` in `src/misato/__init__.py`, move the changelog's Unreleased items under the new version, then push a `vX.Y.Z` tag on `main`. `.github/workflows/publish.yml` tests, builds, checks that the tag matches the version, and publishes to TestPyPI and then PyPI through trusted publishing (no tokens). A version can never be re-uploaded to PyPI.
+
 ## Architecture rules
 
 These rules are why the layout looks the way it does. Keep them when adding code.
