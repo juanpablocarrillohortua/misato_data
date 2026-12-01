@@ -291,7 +291,7 @@ def _typed_array(obj: Any) -> np.ndarray | None:
     """Plotly's binary array (``{"dtype", "bdata"[, "shape"]}``) as numbers.
 
     Compared by value, not by its base64 bytes: the last bit of a float may
-    differ between platforms.
+    differ between platforms, and plotly < 6 writes the same data as a list.
     """
     if not (isinstance(obj, dict) and {"dtype", "bdata"} <= set(obj)):
         return None
@@ -324,7 +324,8 @@ def assert_same(
     expected_array = _typed_array(expected)
     if expected_array is not None:
         actual_array = _typed_array(actual)
-        assert actual_array is not None, f"{path}: expected a binary array"
+        if actual_array is None:  # plotly < 6 writes a plain list
+            actual_array = np.asarray(actual, dtype=float)
         assert actual_array.shape == expected_array.shape, (
             f"{path}: shape {actual_array.shape} != {expected_array.shape}"
         )

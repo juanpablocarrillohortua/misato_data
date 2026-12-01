@@ -30,3 +30,11 @@ def test_rtol_is_strict_by_default_and_widened_only_when_asked() -> None:
     with pytest.raises(AssertionError):
         assert_same(0.35729608, 0.35729618)
     assert_same(0.35729608, 0.35729618, rtol=1e-4)
+
+
+def test_a_plain_list_matches_a_binary_array_of_the_same_values() -> None:
+    # plotly < 6 writes lists where plotly >= 6 writes base64 binary arrays
+    assert_same([1.0, 2.0], binary([1.0, 2.0]))
+    assert_same([[1.0], [2.0]], binary([1.0, 2.0]) | {"shape": "2, 1"})
+    with pytest.raises(AssertionError, match="binary array"):
+        assert_same([1.0, 2.5], binary([1.0, 2.0]))
