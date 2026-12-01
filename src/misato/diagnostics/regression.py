@@ -30,6 +30,30 @@ _READINGS = {
 }
 
 
+def _significant(table: pd.DataFrame, alpha: float, hc3: bool) -> pd.DataFrame:
+    """Coefficient rows whose p-value (HC3 when ``hc3``) is below ``alpha``."""
+    return table[table["p_value_hc3" if hc3 else "p_value"] < alpha]
+
+
+def _decision_lines(tests: pd.DataFrame, alpha: float) -> list[str]:
+    """One sentence per row of :meth:`OLSDiagnostics.hypothesis_tests`."""
+    lines = []
+    for name, statistic, p in tests[["test", "statistic", "p_value"]].itertuples(
+        index=False
+    ):
+        if pd.isna(p):
+            lines.append(t("regression.durbin_watson", name=name, value=statistic))
+            continue
+        rejected, not_rejected = _READINGS[name]
+        key, text = (
+            ("regression.rejected", rejected)
+            if p < alpha
+            else ("regression.not_rejected", not_rejected)
+        )
+        lines.append(t(key, name=name, pct=100 * alpha, text=t(text)))
+    return lines
+
+
 class InfluenceMetrics(NamedTuple):
     """Influence measures of every observation and the flagged subsets."""
 
@@ -93,8 +117,7 @@ class OLSDiagnostics:
     ) -> pd.DataFrame:
         """Terms with p-value below ``alpha`` (the HC3 p-value when ``hc3``)."""
         alpha = ALPHA if alpha is None else alpha
-        table = self.coefficients(alpha=alpha, hc3=hc3)
-        return table[table["p_value_hc3" if hc3 else "p_value"] < alpha]
+        return _significant(self.coefficients(alpha=alpha, hc3=hc3), alpha, hc3)
 
     # ------------------------------------------------------------- fit
     def goodness_of_fit(self) -> tuple[float, float]:
@@ -146,21 +169,7 @@ class OLSDiagnostics:
     def decisions(self, alpha: float | None = None) -> list[str]:
         """One sentence per test stating the decision at ``alpha`` and its reading."""
         alpha = ALPHA if alpha is None else alpha
-        lines = []
-        for name, statistic, p in self.hypothesis_tests()[
-            ["test", "statistic", "p_value"]
-        ].itertuples(index=False):
-            if pd.isna(p):
-                lines.append(t("regression.durbin_watson", name=name, value=statistic))
-                continue
-            rejected, not_rejected = _READINGS[name]
-            key, text = (
-                ("regression.rejected", rejected)
-                if p < alpha
-                else ("regression.not_rejected", not_rejected)
-            )
-            lines.append(t(key, name=name, pct=100 * alpha, text=t(text)))
-        return lines
+        return _decision_lines(self.hypothesis_tests(), alpha)
 
     # ------------------------------------------------------- influence
     def _influence(self) -> pd.DataFrame:
