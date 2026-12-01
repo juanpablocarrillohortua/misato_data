@@ -8,6 +8,7 @@ directly, so no global matplotlib state is touched.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any
 
 import matplotlib.pyplot as plt
@@ -20,6 +21,8 @@ from matplotlib.container import BarContainer
 from matplotlib.figure import Figure
 from numpy.typing import ArrayLike
 
+from misato._core.i18n import t
+from misato._core.types import Labels
 from misato.config import palettes
 from misato.config.theme import THEME
 
@@ -143,3 +146,48 @@ def diverging_cmap() -> Colormap:
     if not isinstance(cmap, Colormap):  # seaborn is untyped
         raise TypeError("seaborn did not return a colormap")
     return cmap
+
+
+@dataclass(frozen=True)
+class BarOptions:
+    """Presentation options shared by every bar-style chart."""
+
+    pct: bool = False
+    labels: Labels = "none"
+    title: str | None = None
+    palette: Palette = None
+    ax: Axes | None = None
+    figsize: tuple[float, float] | None = None
+    rot: float = 0
+
+    @property
+    def ylabel(self) -> str:
+        """``Percent`` or ``Count``, in the active locale."""
+        return t("common.percent") if self.pct else t("common.count")
+
+    @property
+    def headroom(self) -> float:
+        """Extra space above the bars, larger when they carry labels."""
+        return THEME.headroom_with_labels if self.labels != "none" else THEME.headroom
+
+
+def style_bars(
+    ax: Axes,
+    opts: BarOptions,
+    *,
+    title: str,
+    xlabel: str,
+    ylabel: str | None = None,
+    panel: bool = False,
+) -> None:
+    """:func:`style_axes` for a bar chart; ``ylabel`` defaults to ``opts.ylabel``."""
+    style_axes(
+        ax,
+        title=title,
+        xlabel=xlabel,
+        ylabel=opts.ylabel if ylabel is None else ylabel,
+        pct=opts.pct,
+        rot=opts.rot,
+        headroom=opts.headroom,
+        panel=panel,
+    )

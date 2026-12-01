@@ -27,12 +27,13 @@ from misato.config.defaults import MAX_PANELS
 from misato.config.theme import THEME
 from misato.plots._annotate import bar_labels
 from misato.plots._base import (
+    BarOptions,
     Palette,
     axes_or_new,
     bar_row,
     colors,
     hue_legend,
-    style_axes,
+    style_bars,
 )
 
 #: Percentage base of grouped bars: each ``x`` group, each ``hue`` level or
@@ -44,14 +45,6 @@ SegmentNorm = Literal["segment", "x", "all"]
 
 _NORM_ALONG: dict[str, Along] = {"x": "rows", "hue": "columns", "all": "all"}
 _SEGMENT_ALONG: dict[str, Along] = {"segment": "columns", "x": "rows", "all": "all"}
-
-
-def _ylabel(pct: bool) -> str:
-    return t("common.percent") if pct else t("common.count")
-
-
-def _headroom(labels: Labels) -> float:
-    return THEME.headroom_with_labels if labels != "none" else THEME.headroom
 
 
 def bars(
@@ -89,27 +82,13 @@ def bars(
     Axes
     """
     require_choice("labels", labels, LABELS)
+    opts = BarOptions(pct, labels, title, palette, ax, figsize, rot)
     if hue is None:
         require_columns(df, x)
-        return _single(df, x, pct, labels, title, order, palette, ax, figsize, rot, top)
+        return _single(df[x], opts, order, top)
     require_columns(df, x, hue)
     require_choice("norm", norm, _NORM_ALONG)
-    return _grouped(
-        df,
-        x,
-        hue,
-        pct,
-        norm,
-        labels,
-        title,
-        order,
-        hue_order,
-        palette,
-        ax,
-        figsize,
-        rot,
-        top,
-    )
+    return _grouped(df[x], df[hue], norm, opts, order, hue_order, top)
 
 
 def _single_counts(
@@ -122,26 +101,16 @@ def _single_counts(
 
 
 def _single(
-    df: pd.DataFrame,
-    x: Hashable,
-    pct: bool,
-    labels: Labels,
-    title: str | None,
-    order: Sequence[Any] | None,
-    palette: Palette,
-    ax: Axes | None,
-    figsize: tuple[float, float] | None,
-    rot: float,
-    top: int | None,
+    values: pd.Series, opts: BarOptions, order: Sequence[Any] | None, top: int | None
 ) -> Axes:
-    counts = _single_counts(df[x], order, top)
+    counts = _single_counts(values, order, top)
     pcts = shares(counts.to_frame(), "all").iloc[:, 0]
-    ax, fig = axes_or_new(ax, figsize or THEME.figsize)
+    ax, fig = axes_or_new(opts.ax, opts.figsize or THEME.figsize)
     container = bar_row(
         ax,
-        (pcts if pct else counts).to_numpy(),
+        (pcts if opts.pct else counts).to_numpy(),
         [str(c) for c in counts.index],
-        colors(len(counts), palette),
+        colors(len(counts), opts.palette),
         width=THEME.bar_width,
     )
     bar_labels(
@@ -149,17 +118,14 @@ def _single(
         container,
         counts.to_numpy(),
         pcts.to_numpy(),
-        labels,
+        opts.labels,
         fontsize=THEME.annotation_size,
     )
-    style_axes(
+    style_bars(
         ax,
-        title=title or t("common.distribution_of", what=pretty(x)),
-        xlabel=pretty(x),
-        ylabel=_ylabel(pct),
-        pct=pct,
-        rot=rot,
-        headroom=_headroom(labels),
+        opts,
+        title=opts.title or t("common.distribution_of", what=pretty(values.name)),
+        xlabel=pretty(values.name),
     )
     if fig is not None:
         fig.tight_layout()
@@ -191,31 +157,24 @@ def _ordered_table(
 
 
 def _grouped(
-    df: pd.DataFrame,
-    x: Hashable,
-    hue: Hashable,
-    pct: bool,
+    xs: pd.Series,
+    hues: pd.Series,
     norm: Norm,
-    labels: Labels,
-    title: str | None,
+    opts: BarOptions,
     order: Sequence[Any] | None,
     hue_order: Sequence[Any] | None,
-    palette: Palette,
-    ax: Axes | None,
-    figsize: tuple[float, float] | None,
-    rot: float,
     top: int | None,
 ) -> Axes:
-    table = _ordered_table(df[x], df[hue], order, hue_order, top)
+    table = _ordered_table(xs, hues, order, hue_order, top)
     pcts = shares(table, _NORM_ALONG[norm])
-    heights = pcts if pct else table
-    ax, fig = axes_or_new(ax, figsize or THEME.grouped_figsize)
+    heights = pcts if opts.pct else table
+    ax, fig = axes_or_new(opts.ax, opts.figsize or THEME.grouped_figsize)
 
     group_width = THEME.grouped_bar_width
     width = group_width / len(table.columns)
     positions = np.arange(len(table.index))
     for j, (level, color) in enumerate(
-        zip(table.columns, colors(len(table.columns), palette), strict=True)
+        zip(table.columns, colors(len(table.columns), opts.palette), strict=True)
     ):
         container = ax.bar(
             positions - group_width / 2 + j * width,
@@ -230,21 +189,18 @@ def _grouped(
             container,
             table[level].to_numpy(),
             pcts[level].to_numpy(),
-            labels,
+            opts.labels,
             fontsize=THEME.small_annotation_size,
         )
     ax.set_xticks(positions, [str(i) for i in table.index])
-
-    style_axes(
+    x, hue = pretty(xs.name), pretty(hues.name)
+    style_bars(
         ax,
-        title=title or t("common.distribution_by", what=pretty(hue), by=pretty(x)),
-        xlabel=pretty(x),
-        ylabel=_ylabel(pct),
-        pct=pct,
-        rot=rot,
-        headroom=_headroom(labels),
+        opts,
+        title=opts.title or t("common.distribution_by", what=hue, by=x),
+        xlabel=x,
     )
-    hue_legend(ax, pretty(hue))
+    hue_legend(ax, hue)
     if fig is not None:
         fig.tight_layout()
     return ax
@@ -288,7 +244,7 @@ def segmented_bars(
     n = len(table.columns)
     panels, fig = _panel_grid(n, axes, ncols, figsize, sharey)
     per_row = min(ncols, n) if fig is not None else len(panels)
-    style = _PanelStyle(x, segment, pct, labels, rot, per_row, n)
+    style = _PanelStyle(x, segment, BarOptions(pct, labels, rot=rot), per_row, n)
     bar_colors = colors(len(table.index), palette)
     for i, level in enumerate(table.columns):
         _segment_panel(panels[i], i, level, table, pcts, bar_colors, style)
@@ -336,9 +292,7 @@ def _segment_table(
 class _PanelStyle(NamedTuple):
     x: Hashable
     segment: Hashable
-    pct: bool
-    labels: Labels
-    rot: float
+    opts: BarOptions
     per_row: int
     n_panels: int
 
@@ -353,7 +307,8 @@ def _segment_panel(
     style: _PanelStyle,
 ) -> None:
     """One panel: the bars of one segment level, labelled only on the outer edge."""
-    heights = pcts if style.pct else table
+    opts = style.opts
+    heights = pcts if opts.pct else table
     container = bar_row(
         ax,
         heights[level].to_numpy(),
@@ -366,12 +321,13 @@ def _segment_panel(
         container,
         table[level].to_numpy(),
         pcts[level].to_numpy(),
-        style.labels,
+        opts.labels,
         fontsize=THEME.small_annotation_size,
     )
     last_row = i >= style.n_panels - style.per_row
-    style_axes(
+    style_bars(
         ax,
+        opts,
         title=t(
             "categorical.panel_title",
             segment=pretty(style.segment),
@@ -379,10 +335,7 @@ def _segment_panel(
             n=int(table[level].sum()),
         ),
         xlabel=pretty(style.x) if last_row else "",
-        ylabel=_ylabel(style.pct) if i % style.per_row == 0 else "",
-        pct=style.pct,
-        rot=style.rot,
-        headroom=_headroom(style.labels),
+        ylabel=opts.ylabel if i % style.per_row == 0 else "",
         panel=True,
     )
 

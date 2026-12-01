@@ -35,7 +35,14 @@ from misato.config.defaults import KDE_MAX_N, MAX_FLIERS, MAX_QQ_POINTS
 from misato.config.theme import THEME
 from misato.plots import _normality
 from misato.plots._annotate import bar_labels
-from misato.plots._base import Palette, axes_or_new, colors, hue_legend, style_axes
+from misato.plots._base import (
+    BarOptions,
+    Palette,
+    axes_or_new,
+    colors,
+    hue_legend,
+    style_bars,
+)
 from misato.stats.normality import analyze
 
 #: Percentage base with ``hue``: each bin, each ``hue`` level's histogram,
@@ -76,72 +83,47 @@ def hist(
         require_positive_int("n_bins", n_bins)
     values = numeric_values(df, x)
     edges = bin_edges(values, n_bins)
+    opts = BarOptions(pct, labels, title, palette, ax, figsize, rot)
     if hue is None:
-        return _single(values, edges, x, pct, labels, title, palette, ax, figsize, rot)
+        return _single(values, edges, x, opts)
     require_columns(df, hue)
     require_choice("norm", norm, _NORM_ALONG)
-    return _grouped(
-        df,
-        x,
-        hue,
-        edges,
-        pct,
-        norm,
-        labels,
-        title,
-        hue_order,
-        palette,
-        ax,
-        figsize,
-        rot,
-    )
+    return _grouped(df, x, hue, edges, norm, opts, hue_order)
 
 
 def _single(
-    values: np.ndarray,
-    edges: np.ndarray,
-    x: Hashable,
-    pct: bool,
-    labels: Labels,
-    title: str | None,
-    palette: Palette,
-    ax: Axes | None,
-    figsize: tuple[float, float] | None,
-    rot: float,
+    values: np.ndarray, edges: np.ndarray, x: Hashable, opts: BarOptions
 ) -> Axes:
     counts, _ = np.histogram(values, bins=edges)
     pcts = counts / counts.sum() * 100
-    ax, fig = axes_or_new(ax, figsize or THEME.figsize)
+    ax, fig = axes_or_new(opts.ax, opts.figsize or THEME.figsize)
     container = ax.bar(
         (edges[:-1] + edges[1:]) / 2,
-        pcts if pct else counts,
+        pcts if opts.pct else counts,
         width=np.diff(edges) * THEME.hist_fill,
-        color=colors(1, palette)[0],
+        color=colors(1, opts.palette)[0],
         align="center",
     )
-    bar_labels(ax, container, counts, pcts, labels, fontsize=THEME.annotation_size)
-    title = title or t("common.distribution_of", what=pretty(x))
-    _style(ax, title, x, pct, rot, labels)
+    bar_labels(ax, container, counts, pcts, opts.labels, fontsize=THEME.annotation_size)
+    style_bars(
+        ax,
+        opts,
+        title=opts.title or t("common.distribution_of", what=pretty(x)),
+        xlabel=pretty(x),
+    )
     if fig is not None:
         fig.tight_layout()
     return ax
 
 
-def _grouped(
+def _hue_counts(
     df: pd.DataFrame,
     x: Hashable,
     hue: Hashable,
     edges: np.ndarray,
-    pct: bool,
-    norm: Norm,
-    labels: Labels,
-    title: str | None,
     hue_order: Sequence[Any] | None,
-    palette: Palette,
-    ax: Axes | None,
-    figsize: tuple[float, float] | None,
-    rot: float,
-) -> Axes:
+) -> tuple[list[Any], pd.DataFrame]:
+    """Hue levels (most frequent first) and their histogram counts per bin."""
     numbers = pd.to_numeric(df[x], errors="coerce")
     valid = pd.DataFrame({"x": numbers, "hue": df[hue]})
     valid = valid[np.isfinite(numbers.to_numpy(dtype=float))]
@@ -156,15 +138,27 @@ def _grouped(
             for i, level in enumerate(levels)
         }
     )
-    pcts = shares(counts, _NORM_ALONG[norm]).fillna(0.0)
-    heights = pcts if pct else counts
+    return levels, counts
 
+
+def _grouped(
+    df: pd.DataFrame,
+    x: Hashable,
+    hue: Hashable,
+    edges: np.ndarray,
+    norm: Norm,
+    opts: BarOptions,
+    hue_order: Sequence[Any] | None,
+) -> Axes:
+    levels, counts = _hue_counts(df, x, hue, edges, hue_order)
+    pcts = shares(counts, _NORM_ALONG[norm]).fillna(0.0)
+    heights = pcts if opts.pct else counts
     centers = (edges[:-1] + edges[1:]) / 2
     width = np.diff(edges) * THEME.grouped_hist_fill / len(levels)
     offsets = np.arange(len(levels)) - (len(levels) - 1) / 2
-    ax, fig = axes_or_new(ax, figsize or THEME.grouped_figsize)
+    ax, fig = axes_or_new(opts.ax, opts.figsize or THEME.grouped_figsize)
     for i, (level, color) in enumerate(
-        zip(levels, colors(len(levels), palette), strict=True)
+        zip(levels, colors(len(levels), opts.palette), strict=True)
     ):
         container = ax.bar(
             centers + offsets[i] * width,
@@ -179,35 +173,19 @@ def _grouped(
             container,
             counts[i].to_numpy(),
             pcts[i].to_numpy(),
-            labels,
+            opts.labels,
             fontsize=THEME.small_annotation_size,
         )
-    _style(
+    style_bars(
         ax,
-        title or t("common.distribution_by", what=pretty(x), by=pretty(hue)),
-        x,
-        pct,
-        rot,
-        labels,
+        opts,
+        title=opts.title or t("common.distribution_by", what=pretty(x), by=pretty(hue)),
+        xlabel=pretty(x),
     )
     hue_legend(ax, pretty(hue))
     if fig is not None:
         fig.tight_layout()
     return ax
-
-
-def _style(
-    ax: Axes, title: str, x: Hashable, pct: bool, rot: float, labels: Labels
-) -> None:
-    style_axes(
-        ax,
-        title=title,
-        xlabel=pretty(x),
-        ylabel=t("common.percent") if pct else t("common.count"),
-        pct=pct,
-        rot=rot,
-        headroom=THEME.headroom_with_labels if labels != "none" else THEME.headroom,
-    )
 
 
 def faceted_hist(
