@@ -1,0 +1,83 @@
+"""Behaviour of the coordinate checks, distances and maps."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from misato.geo import checks, distances, maps
+from misato.geo.regions import BBox
+
+BOX = BBox(lat_min=0.0, lat_max=1.0, lon_min=0.0, lon_max=1.0)
+
+
+@pytest.fixture
+def points() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "lat": [0.5, 1.0, 2.0, np.nan, 0.2],
+            "lon": [0.5, 0.0, 0.5, 0.5, np.nan],
+            "kind": ["a", "b", None, "a", "b"],
+        }
+    )
+
+
+def test_edges_count_as_inside_for_masks_and_single_points(
+    points: pd.DataFrame,
+) -> None:
+    assert checks.inside_bbox_mask(points["lat"], points["lon"], BOX).tolist() == [
+        True,
+        True,
+        False,
+        False,
+        False,
+    ]
+    assert checks.point_inside(1.0, 0.0, BOX)
+    assert not checks.point_inside(2.0, 0.5, BOX)
+
+
+def test_missing_coordinates_are_neither_inside_nor_outside(
+    points: pd.DataFrame,
+) -> None:
+    outside = checks.outside_bbox_mask(points["lat"], points["lon"], BOX)
+    assert outside.tolist() == [False, False, True, False, False]
+
+
+def test_counts_always_add_up(points: pd.DataFrame) -> None:
+    summary = checks.count_outside(points["lat"], points["lon"], BOX)
+    assert (summary["inside"], summary["outside"], summary["missing"]) == (2, 1, 2)
+    assert (
+        summary["inside"] + summary["outside"] + summary["missing"] == summary["total"]
+    )
+    assert summary["pct_outside"] == 20.0
+
+
+def test_landmark_distances_use_the_nearest_landmark_of_each_label() -> None:
+    houses = pd.DataFrame({"latitude": [0.0], "longitude": [0.0]})
+    landmarks = pd.DataFrame(
+        {
+            "label": ["positive", "positive", "negative"],
+            "latitude": [0.0, 1.0, 0.0],
+            "longitude": [1.0, 0.0, 2.0],
+        }
+    )
+    result = distances.landmark_distances(houses, landmarks)
+    one_degree_km = 2 * np.pi * distances.EARTH_RADIUS_KM / 360
+    assert np.isclose(result.loc[0, "dist_nearest_positive_km"], one_degree_km)
+    assert np.isclose(result.loc[0, "dist_nearest_negative_km"], 2 * one_degree_km)
+
+
+def test_create_map_draws_one_marker_per_located_row(points: pd.DataFrame) -> None:
+    m = maps.create_map(points, "lat", "lon", label="kind", cluster=False)
+    rendered = m.get_root().render()
+    assert rendered.count("L.marker(") == 3
+
+
+def test_create_map_refuses_when_no_row_has_coordinates() -> None:
+    empty = pd.DataFrame({"latitude": [np.nan], "longitude": [1.0]})
+    with pytest.raises(ValueError, match="latitude and longitude"):
+        maps.create_map(empty)
+
+
+def test_create_map_rejects_unknown_marker_colours(points: pd.DataFrame) -> None:
+    with pytest.raises(ValueError, match="folium"):
+        maps.create_map(points, "lat", "lon", label="kind", colors={"a": "#123456"})

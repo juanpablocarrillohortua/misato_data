@@ -85,6 +85,44 @@ SCALE_POINTS: Final = (0.95, 0.6, 0.9)
 #: Plotly template of interactive figures.
 PLOTLY_TEMPLATE: Final = "plotly_white"
 
+#: folium marker colour names given to map labels, in order, and the one
+#: for rows without a label.
+MARKERS: Final[tuple[str, ...]] = (
+    "blue",
+    "red",
+    "green",
+    "purple",
+    "orange",
+    "darkred",
+    "cadetblue",
+    "darkgreen",
+    "pink",
+    "gray",
+)
+MARKER_MISSING: Final = "gray"
+#: Hex value of each folium marker colour, for the map's layer legend.
+MARKER_HEX: Final[dict[str, str]] = {
+    "red": "#D63E2A",
+    "darkred": "#A23336",
+    "lightred": "#FF8E7F",
+    "orange": "#F69730",
+    "beige": "#FFCB92",
+    "green": "#72B026",
+    "darkgreen": "#728224",
+    "lightgreen": "#BBF970",
+    "blue": "#38AADD",
+    "darkblue": "#00649F",
+    "lightblue": "#8ADAFF",
+    "purple": "#D252B9",
+    "darkpurple": "#5B396B",
+    "pink": "#FF91EA",
+    "cadetblue": "#436978",
+    "white": "#FBFBFB",
+    "gray": "#575757",
+    "lightgray": "#A3A3A3",
+    "black": "#303030",
+}
+
 #: Default colours for the levels of a categorical variable, in order.
 CATEGORICAL: Final[tuple[str, ...]] = (
     "#5BA7DE",

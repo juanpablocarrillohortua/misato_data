@@ -189,3 +189,6 @@ conditional_panel = "<b>Conditional density</b><br><sup>the slice divided by f<s
 slice_panel = "<b>Slice of the joint density</b><br><sup>cut at X = x₀: area = f<sub>X</sub>(x₀)</sup>"
 status = "{given} = x₀ = {value}   ·   f<sub>X</sub>(x₀) = {density:.3g}   ·   area of the normalised slice = 1"
 slider_prefix = "Conditioning on {given} = "
+
+[geo]
+no_label = "No label"

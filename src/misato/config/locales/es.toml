@@ -189,3 +189,6 @@ conditional_panel = "<b>Densidad condicional</b><br><sup>la rebanada dividida po
 slice_panel = "<b>Rebanada de la densidad conjunta</b><br><sup>corte en X = x₀: área = f<sub>X</sub>(x₀)</sup>"
 status = "{given} = x₀ = {value}   ·   f<sub>X</sub>(x₀) = {density:.3g}   ·   área de la rebanada normalizada = 1"
 slider_prefix = "Condicionamos en {given} = "
+
+[geo]
+no_label = "Sin etiqueta"

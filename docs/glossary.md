@@ -64,3 +64,7 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `join_plots / joint_plots .discrete_plot_joint(df, x_col, y_col, weights=)` | `misato.interactive.joint.discrete_joint(df, x, y, weights)` (table: `misato.stats.probability.joint_distribution`) |
 | `join_plots / joint_plots .continuous_plot_joint(df, x_col, y_col)` | `misato.interactive.joint.continuous_joint(df, x, y)` (grid: `misato.stats.probability.joint_density`) |
 | `conditional_prob.conditional_plot(df, given_col, free_col)` | `misato.interactive.conditional.conditional(df, given, free)` (slices: `misato.stats.probability.conditional_density`) |
+| `geo.BBox / CUNDINAMARCA_BBOX` | `misato.geo.regions.BBox / CUNDINAMARCA` |
+| `geo.inside_bbox_mask / outside_bbox_mask / single_bbox_inside / count_outside_bogota` | `misato.geo.checks.inside_bbox_mask / outside_bbox_mask / point_inside / count_outside` |
+| `geo.add_landmark_distances(df_houses, df_landmarks)` | `misato.geo.distances.landmark_distances(df, landmarks)` |
+| `map_graph.create_map(df, latitude_col, longitude_col, name_col, label_col)` / `show_map` | `misato.geo.maps.create_map(df, lat, lon, name=, label=)` / `show_map` |

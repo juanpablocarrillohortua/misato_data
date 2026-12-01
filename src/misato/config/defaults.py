@@ -92,3 +92,9 @@ N_BOOT: Final = 1_000
 # --- Joint and conditional densities -----------------------------------
 #: Range of the given variable sliced by a conditional density.
 CONDITIONAL_QUANTILES: Final = (0.02, 0.98)
+
+# --- Geography ----------------------------------------------------------
+#: Mean Earth radius used by haversine distances.
+EARTH_RADIUS_KM: Final = 6371.0
+#: Initial zoom of point maps.
+MAP_ZOOM: Final = 11

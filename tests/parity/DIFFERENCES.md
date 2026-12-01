@@ -166,3 +166,13 @@ golden.
 | `join_plots.py` and `joint_plots.py` (the latter an unweighted copy) are one module; both files' goldens are matched by it | One implementation |
 | `discrete_plot_joint(df, x_col, y_col, weights)` / `continuous_plot_joint(...)` / `conditional_plot(df, given_col, free_col)` are `discrete_joint(df, x, y, weights)` / `continuous_joint(df, x, y)` / `conditional(df, given, free)` and return the figure instead of calling `show()` | The caller decides when to show |
 | The densities and the joint table are computed in `stats.probability` (`joint_distribution`, `joint_density`, `conditional_density`) | Computation never draws |
+
+### geo (`geo`, `map_graph` → `misato.geo.regions`, `checks`, `distances`, `maps`)
+
+| Difference | Reason |
+|---|---|
+| **Bug fixed:** `single_bbox_inside` used strict inequalities, so a point on the box edge was outside, while `inside_bbox_mask` (and the README) count edges as inside; `point_inside` now includes edges. Reproduced by `tests/test_geo/test_geo.py::test_edges_count_as_inside_for_masks_and_single_points` | One rule for one question |
+| `count_outside_bogota` is `count_outside`; `CUNDINAMARCA_BBOX` is `regions.CUNDINAMARCA` | Generic names; the region is a preset |
+| `add_landmark_distances(df_houses, df_landmarks)` is `distances.landmark_distances(df, landmarks)`; the haversine core is the public `nearest_km` | English, reusable |
+| `create_map(df, latitude_col, longitude_col, name_col, label_col)` is `maps.create_map(df, lat, lon, *, name=, label=)` | Shorter keyword names |
+| Missing columns raise `KeyError` before folium is touched | Validation at the boundary |
