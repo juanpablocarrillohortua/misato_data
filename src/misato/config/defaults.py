@@ -72,3 +72,11 @@ MAX_POSTHOC_CELLS: Final = 6
 VIF_HIGH: Final = 10.0
 #: Classic condition-index threshold for near collinearity.
 CONDITION_HIGH: Final = 30.0
+
+# --- Regression diagnostics -------------------------------------------
+#: |studentized residual| above this marks an outlier in y.
+STUDENTIZED_LIMIT: Final = 2.0
+#: Leverage above LEVERAGE_FACTOR * k / n marks an outlier in x.
+LEVERAGE_FACTOR: Final = 2.0
+#: Cook's distance above COOK_FACTOR / n marks an influential point.
+COOK_FACTOR: Final = 4.0

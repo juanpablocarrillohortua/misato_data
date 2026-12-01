@@ -48,3 +48,7 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `target_against_features.test_features_against_target(df, feature_variables, target_variable, tipos=)` | `misato.stats.association.against_target(df, target, features, kinds=)` |
 | `vif_resume.vif_table(df, target_variable, feature_variables, cache_path=...)` | `misato.cache.cached(...)(misato.diagnostics.multicollinearity.vif)(df, target, features)` |
 | `cache.cached(cache_dir=...)` / `cache.content_hash(...)` | `misato.cache.cached(cache_dir=None)` / `misato.cache.content_hash(...)` |
+| `fast_OLS.DiagnosticoOLS(modelo)` | `misato.diagnostics.regression.OLSDiagnostics(model)` |
+| `.tabla_coeficientes / .coeficientes_significativos / .bondad_ajuste / .prueba_f_global / .error_estandar_residual` | `.coefficients / .significant / .goodness_of_fit / .f_test / .residual_standard_error` |
+| `.pruebas_hipotesis / .decisiones / .metricas_influencia / .diagnosticar_influencia_ols(df)` | `.hypothesis_tests / .decisions / .influence_metrics / .influence_table(df)` + `misato.interactive.influence.influence_plot` |
+| `.grafico_residuales_vs_ajustados / .grafico_qq` | `misato.plots.diagnostics.residuals_vs_fitted(model) / residual_qq(model)` |

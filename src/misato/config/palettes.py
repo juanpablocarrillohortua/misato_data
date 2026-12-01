@@ -50,6 +50,10 @@ SCORE: Final = "#7B51D3"
 #: Number text on light backgrounds.
 VALUE_TEXT: Final = "#333333"
 
+#: Threshold lines on diagnostic charts: the critical one and the others.
+THRESHOLD: Final = "red"
+REFERENCE: Final = "gray"
+
 #: Default colours for the levels of a categorical variable, in order.
 CATEGORICAL: Final[tuple[str, ...]] = (
     "#5BA7DE",

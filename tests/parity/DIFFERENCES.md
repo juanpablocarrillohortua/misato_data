@@ -119,3 +119,16 @@ golden.
 | `cached` logs to the `misato.cache` logger instead of printing; `cache_dir` defaults to the `cache_dir` option | No print side effects |
 | `condition_index(df, features)` is public | It is a diagnostic in its own right |
 | `content_hash` is byte-identical to the legacy one | Existing cache files stay valid |
+
+### regression (`fast_OLS` → `misato.diagnostics.regression`, `misato.plots.diagnostics`, `misato.interactive.influence`)
+
+| Difference | Reason |
+|---|---|
+| `DiagnosticoOLS` is `OLSDiagnostics`; methods are English (`coefficients`, `significant`, `goodness_of_fit`, `f_test`, `residual_standard_error`, `hypothesis_tests`, `decisions`, `influence_metrics`, `influence_table`) | English identifiers |
+| No method prints or calls `display()`; `mostrar=` is gone. The values that used to be printed are the returned values | Results are values |
+| The residual charts are `plots.diagnostics.residuals_vs_fitted(model)` / `residual_qq(model)` returning Axes | Computation never draws |
+| The plotly influence chart is `interactive.influence.influence_plot(check)` and returns the figure instead of calling `show()` | Same |
+| `reporte_completo` is gone: call the methods and charts you need | It only chained the others and printed |
+| Influence columns are `studentized_residual`, `leverage`, `cooks_distance` (both in `influence_metrics` and `influence_table`, which now share one computation and one set of limits) | Legacy computed the same measures twice under two naming schemes |
+| `influence_metrics` returns a named tuple `(table, outliers_y, high_leverage, influential)` | Self-describing; still unpacks like the legacy tuple |
+| A non-model argument raises `TypeError` | Validation at the boundary |
