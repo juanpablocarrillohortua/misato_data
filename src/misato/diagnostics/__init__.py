@@ -12,10 +12,11 @@ from misato.diagnostics.pca import (
     loadings,
     ppca_matrices,
 )
-from misato.diagnostics.regression import OLSDiagnostics
+from misato.diagnostics.regression import OLSDiagnostics, OLSReport
 
 __all__ = [
     "OLSDiagnostics",
+    "OLSReport",
     "condition_index",
     "explained_variance",
     "kaiser_count",

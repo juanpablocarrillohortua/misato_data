@@ -53,6 +53,7 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `fast_OLS.DiagnosticoOLS(modelo)` | `misato.diagnostics.regression.OLSDiagnostics(model)` |
 | `.tabla_coeficientes / .coeficientes_significativos / .bondad_ajuste / .prueba_f_global / .error_estandar_residual` | `.coefficients / .significant / .goodness_of_fit / .f_test / .residual_standard_error` |
 | `.pruebas_hipotesis / .decisiones / .metricas_influencia / .diagnosticar_influencia_ols(df)` | `.hypothesis_tests / .decisions / .influence_metrics / .influence_table(df)` + `misato.interactive.influence.influence_plot` |
+| `.reporte_completo(df, alpha, hc3)` | `.report(df, alpha=, hc3=)` → `OLSReport` (`str(report)` is the summary) + `misato.plots.diagnostics.ols_report(model)` + `misato.interactive.influence.influence_plot(report.check)` |
 | `.grafico_residuales_vs_ajustados / .grafico_qq` | `misato.plots.diagnostics.residuals_vs_fitted(model) / residual_qq(model)` |
 | `pca_plots.plot_scree(model, feature_names, threshold_cum=)` | `misato.plots.diagnostics.scree(model, labels, threshold=)` (+ `misato.diagnostics.pca.explained_variance`, `kaiser_count`) |
 | `pca_plots.plot_loadings(model, feature_names, pc_x, pc_y)` | `misato.diagnostics.pca.loadings(model, names)` + `misato.plots.diagnostics.loadings_chart(...)` |

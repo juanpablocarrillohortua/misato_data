@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `OLSDiagnostics.report(df=None, *, alpha=None, hc3=False)` returns an
+  `OLSReport` with every OLS diagnostic at once; `str(report)` is the
+  summary text (same as the original full report's printout).
+- `plots.diagnostics.ols_report(model)`: residuals-vs-fitted and Q-Q plot
+  side by side.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added
