@@ -63,3 +63,13 @@ golden.
 | `plot_segmented_boxplot(df, num_col, cat_col, show_points=, x_rotation=)` is `boxplot(df, x, by, points=, rot=)`; it returns the Axes and accepts `ax=` | Same contract as every chart; legacy returned `None` after `plt.show()` |
 | Point jitter is seeded (`random_state=0`) and numpy's global RNG state is restored afterwards | Legacy jitter was unseeded, so the chart changed on every call |
 | Only the value coordinate of the points is compared | Legacy jitter was random |
+
+### normality (`triple_plot` → `misato.stats.normality` + `misato.plots.distribution.normality_report`)
+
+| Difference | Reason |
+|---|---|
+| One legacy call returned the statistics and the figure; now `stats.normality.normality(df, x)` returns a `NormalityReport` (`.to_dict()` gives the legacy keys) and `plots.distribution.normality_report(df, x)` returns the `Figure` | Computation never imports matplotlib; the chart draws the report |
+| The figure is no longer closed inside the call, and `show=` is gone | Same as every chart: the caller decides |
+| An unknown `test` raises `ValueError` listing the registered tests (`'auto'` is still accepted) | Tests are a registry (`_core/registry.py`) |
+| A transform-label field is named `data` instead of `values` | `.values` reads as the pandas attribute |
+| The goldens compare the full panel: figures returned inside a result are fingerprinted in place | The legacy closed its figure, so the open-figure list was empty |

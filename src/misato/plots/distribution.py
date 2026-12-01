@@ -2,7 +2,8 @@
 
 Layer: rendering. :func:`hist` draws a histogram, split by ``hue`` when
 given (bins computed once on the whole column so groups compare);
-:func:`faceted_hist` draws one panel per level of a segment variable.
+:func:`faceted_hist` draws one panel per level of a segment variable;
+:func:`normality_report` draws the three-panel normality diagnostic.
 """
 
 from __future__ import annotations
@@ -10,15 +11,18 @@ from __future__ import annotations
 from collections.abc import Hashable, Sequence
 from typing import Any, Literal
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
 from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 
 from misato._core.binning import bin_edges
 from misato._core.formatting import pretty
 from misato._core.i18n import t
 from misato._core.tables import shares
+from misato._core.transforms import NegStrategy
 from misato._core.types import LABELS, Along, Labels
 from misato._core.validation import (
     numeric_values,
@@ -26,9 +30,13 @@ from misato._core.validation import (
     require_columns,
     require_positive_int,
 )
+from misato.config import palettes
+from misato.config.defaults import KDE_MAX_N, MAX_FLIERS, MAX_QQ_POINTS
 from misato.config.theme import THEME
+from misato.plots import _normality
 from misato.plots._annotate import bar_labels
 from misato.plots._base import Palette, axes_or_new, colors, hue_legend, style_axes
+from misato.stats.normality import normality
 
 #: Percentage base with ``hue``: each bin, each ``hue`` level's histogram,
 #: or the grand total sums to 100%.
@@ -236,3 +244,47 @@ def faceted_hist(
         ha="left",
     )
     return np.asarray(grid.axes).ravel()
+
+
+def normality_report(
+    df: pd.DataFrame,
+    x: Hashable,
+    *,
+    log_scale: bool = False,
+    log_transformation: bool = False,
+    neg_strategy: NegStrategy = "shift",
+    test: str = "auto",
+    alpha: float | None = None,
+    color: str | None = None,
+    kde: bool = True,
+    max_qq_points: int = MAX_QQ_POINTS,
+    max_fliers: int = MAX_FLIERS,
+    kde_max_n: int = KDE_MAX_N,
+    figsize: tuple[float, float] | None = None,
+    random_state: int = 0,
+) -> Figure:
+    """Three panels (histogram | boxplot | Q-Q) with the normality verdict.
+
+    The statistics are those of :func:`misato.stats.normality.normality`
+    with the same arguments. Large columns are subsampled only for drawing
+    (``max_qq_points``, ``max_fliers``, ``kde_max_n``); every row is tested.
+
+    Returns
+    -------
+    Figure
+    """
+    report = normality(
+        df, x, log_scale=log_scale, log_transformation=log_transformation,
+        neg_strategy=neg_strategy, test=test, alpha=alpha,
+    )
+    fig, _ = plt.subplots(1, 3, figsize=figsize or THEME.normality.figsize)
+    _normality.draw(
+        fig, report,
+        color=color or palettes.CATEGORICAL[0],
+        kde=kde,
+        max_qq_points=max_qq_points,
+        max_fliers=max_fliers,
+        kde_max_n=kde_max_n,
+        random_state=random_state,
+    )
+    return fig

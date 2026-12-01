@@ -197,6 +197,10 @@ def result_fingerprint(obj: Any) -> Any:
     module = type(obj).__module__
     if module.startswith("sklearn") and hasattr(obj, "get_params"):
         return _estimator(obj)
+    if isinstance(obj, Figure):
+        # A returned figure may already be closed (and so missing from the
+        # open-figure list): fingerprint it in place.
+        return {"figure": figure_fingerprint(obj)}
     if _is_mpl(obj):
         return "<matplotlib>"
     if isinstance(obj, np.ndarray) and obj.dtype == object and all(

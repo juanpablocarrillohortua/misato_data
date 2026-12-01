@@ -15,3 +15,25 @@ MAX_PANELS: Final = 20
 #: Range the automatically computed number of histogram bins is clipped to.
 MIN_BINS: Final = 5
 MAX_BINS: Final = 60
+
+# --- Normality --------------------------------------------------------
+#: Significance level used when a test is called with ``alpha=None``.
+ALPHA: Final = 0.05
+#: Above this n the Shapiro-Wilk p-value approximation stops being
+#: reliable, so ``test="auto"`` switches to D'Agostino-Pearson K².
+SHAPIRO_MAX_N: Final = 5_000
+#: statsmodels floors the Lilliefors p-value here: below it is a bound,
+#: not a measurement.
+LILLIEFORS_P_FLOOR: Final = 1e-3
+#: Unique-value ratio below which a sample counts as heavily tied, which
+#: voids tests that assume a continuous distribution.
+TIES_UNIQUE_RATIO: Final = 0.8
+#: Fewest observations a normality analysis accepts.
+MIN_N: Final = 8
+#: Bin-count range of the normality panel's density histogram.
+NORMALITY_MIN_BINS: Final = 10
+NORMALITY_MAX_BINS: Final = 120
+#: Drawing caps for large columns: every row is still tested.
+MAX_QQ_POINTS: Final = 5_000
+MAX_FLIERS: Final = 2_000
+KDE_MAX_N: Final = 20_000

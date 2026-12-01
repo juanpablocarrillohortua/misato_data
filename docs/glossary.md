@@ -14,6 +14,9 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | **labels** | Text written on each bar: `none`, `count`, `pct`, or `both`. |
 | **share** | A cell of a frequency table expressed as a percentage of its base total (`_core.tables.shares`). |
 | **locale** | Language of every text drawn on a figure (`es` by default, `en`). |
+| **mode** | How a normality analysis treats the scale: `identity`, `log_scale` (axis only, data untouched) or `log_transformation` (data replaced by log10). |
+| **neg_strategy** | What a log transformation does with values <= 0: `shift`, `signed` or `drop`. |
+| **report** | A computation result a chart draws, e.g. `NormalityReport`. |
 | **golden** | The captured legacy output a parity test compares against. |
 
 ## Legacy → misato
@@ -27,3 +30,5 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `fancy_hist.plot_num_relation(df, x, hue, ...)` | `misato.plots.distribution.hist(df, x, hue)` |
 | `category_vs_numeric_plot.plot_faceted_histograms(df, num_col, cat_col)` | `misato.plots.distribution.faceted_hist(df, x, segment)` |
 | `bivaraite_boxplot.plot_segmented_boxplot(df, num_col, cat_col, ...)` | `misato.plots.comparison.boxplot(df, x, by)` |
+| `triple_plot.normality_report(df, col, ...)` (numbers) | `misato.stats.normality.normality(df, x).to_dict()` |
+| `triple_plot.normality_report(df, col, ...)["fig"]` | `misato.plots.distribution.normality_report(df, x)` |

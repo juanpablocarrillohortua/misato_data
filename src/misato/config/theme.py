@@ -6,9 +6,42 @@ never written here.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from misato.config import palettes
+
+
+@dataclass(frozen=True)
+class NormalityPanel:
+    """Sizes of the three-panel normality report."""
+
+    figsize: tuple[float, float] = (17.0, 5.6)
+    title_size: float = 20.0
+    subtitle_size: float = 12.5
+    panel_title_size: float = 14.0
+    panel_title_pad: float = 15.0
+    label_size: float = 11.0
+    legend_size: float = 9.5
+    tick_size: float = 9.5
+    note_size: float = 8.5
+    fill_alpha: float = 0.85
+    kde_width: float = 1.6
+    median_width: float = 1.4
+    mean_width: float = 1.8
+    box_width: float = 0.45
+    box_half_height: float = 0.6
+    median_line_width: float = 2.0
+    whisker_width: float = 1.3
+    flier_size: float = 12.0
+    flier_alpha: float = 0.45
+    flier_jitter: float = 0.06
+    mean_marker_size: float = 45.0
+    qq_point_size: float = 11.0
+    qq_alpha: float = 0.6
+    reference_width: float = 1.8
+    note_edge_width: float = 1.4
+    margins: tuple[float, float, float, float, float] = (0.78, 0.06, 0.97, 0.13, 0.25)
+    """``subplots_adjust`` top, left, right, bottom, wspace."""
 
 
 @dataclass(frozen=True)
@@ -63,6 +96,8 @@ class Theme:
     jitter: float = 0.2
     box_figsize: tuple[float, float] = (10.0, 6.0)
     box_figsize_horizontal: tuple[float, float] = (10.0, 7.0)
+
+    normality: NormalityPanel = field(default_factory=NormalityPanel)
 
 
 THEME = Theme()

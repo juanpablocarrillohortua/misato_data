@@ -18,6 +18,18 @@ GRID: Final = "#E2E8F0"
 #: Axes background.
 BACKGROUND: Final = "white"
 
+#: Secondary text (subtitles, tick labels on diagnostic panels).
+SUBTLE: Final = "#7F8C8D"
+#: Panel section titles.
+HEADING: Final = "#34495E"
+#: Highlighted statistic: the mean marker, a reference line, a rejection.
+ACCENT: Final = "#E67E22"
+#: De-emphasised marks: outliers, whiskers, an inconclusive verdict.
+MUTED: Final = "#95A5A6"
+#: Fill and edge of annotation boxes.
+NOTE_FILL: Final = "#F8F9F9"
+NOTE_EDGE: Final = "#DDDDDD"
+
 #: Default colours for the levels of a categorical variable, in order.
 CATEGORICAL: Final[tuple[str, ...]] = (
     "#5BA7DE",
