@@ -1,4 +1,9 @@
-"""Capture parity goldens from the legacy helpers.
+"""HISTORICAL: how the parity goldens were captured from the legacy helpers.
+
+The legacy folder was deleted after misato matched every golden (backup
+outside the repository). This script no longer runs; it documents how
+``tests/parity/golden/`` was produced. Do not regenerate the goldens.
+
 
 Usage (from the repo root, while the legacy folder still exists)::
 

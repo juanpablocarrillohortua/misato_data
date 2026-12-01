@@ -66,13 +66,8 @@ These rules are why the layout looks the way it does. Keep them when adding code
 
 `tests/parity/` holds goldens captured from the legacy code (`tools/parity/capture.py`) and one `test_<unit>.py` per unit that calls the new API on the same case inputs (`tests/parity/cases.py`) and compares fingerprints: same data and same text, not colours. Intentional differences are listed in `tests/parity/DIFFERENCES.md`; old → new names in `docs/glossary.md`.
 
-## Porting from the reference folder
+## History
 
-Each module docstring names the reference functions it absorbs. Several reference files duplicate each other:
-- The same palette and helpers are repeated across `fancy_barplot`, `fancy_hist` and `segmented_bars`.
-- `join_plots` and `joint_plots` are near-duplicates.
-- Normality, correlation and dependence tests are spread over several files.
-
-Merge each concept into its single home rather than porting files one-to-one. Rename `fancy_*` and Spanish identifiers to English. The reference `README.md` in that folder documents the behaviour of `triple_plot`, `geo` and `map_graph`, including the edge cases to keep:
+misato 0.1.0 is a port of a set of notebook helpers that were deleted once every function matched their output. Each original function's new name is in `docs/glossary.md`; every intentional difference (and the one legacy bug fixed) is in `tests/parity/DIFFERENCES.md`. The goldens in `tests/parity/golden/` are the only record of the original output: never regenerate them (`tools/parity/capture.py` needs the deleted code and is kept only as a record of how they were made). Edge cases the original documented and misato keeps:
 - `log_scale` and `log_transformation` cannot be used together.
 - A missing coordinate counts as neither inside nor outside the box.
