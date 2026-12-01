@@ -122,6 +122,20 @@ class PCAPanel:
 
 
 @dataclass(frozen=True)
+class EvaluationPanel:
+    """Sizes of the cross-validation charts."""
+
+    pr_figsize: tuple[float, float] = (9.0, 6.0)
+    curve_figsize: tuple[float, float] = (9.0, 5.0)
+    params_width: float = 9.0
+    small_size: float = 8.0
+    cell_alpha: float = 0.35
+    pair_width: float = 0.38
+    #: Value segments narrower than this share (%) are left unlabelled.
+    min_labelled_pct: float = 20.0
+
+
+@dataclass(frozen=True)
 class Theme:
     """Sizes and roles shared by every static chart."""
 
@@ -182,6 +196,7 @@ class Theme:
     intervals: IntervalPanel = field(default_factory=IntervalPanel)
     correlation: CorrelationPanel = field(default_factory=CorrelationPanel)
     pca: PCAPanel = field(default_factory=PCAPanel)
+    evaluation: EvaluationPanel = field(default_factory=EvaluationPanel)
 
 
 THEME = Theme()

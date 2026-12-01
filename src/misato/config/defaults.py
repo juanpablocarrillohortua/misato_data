@@ -80,3 +80,11 @@ STUDENTIZED_LIMIT: Final = 2.0
 LEVERAGE_FACTOR: Final = 2.0
 #: Cook's distance above COOK_FACTOR / n marks an influential point.
 COOK_FACTOR: Final = 4.0
+
+# --- Cross-validated evaluation ---------------------------------------
+#: Outer (and inner, with a grid) stratified group folds.
+CV_FOLDS: Final = 5
+#: Seed of the outer splitter; the inner one uses CV_SEED + 1.
+CV_SEED: Final = 42
+#: Bootstrap replicates of the confidence intervals.
+N_BOOT: Final = 1_000

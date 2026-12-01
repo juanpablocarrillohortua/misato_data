@@ -19,6 +19,8 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | **report** | A computation result a chart draws, e.g. `NormalityReport`. |
 | **kind** | How a column is treated by tests: `categorical`, `discrete` (whole numbers, many values) or `continuous` (`_core.kinds.infer_kind`). |
 | **target / features** | The variable explained and the ones tested against it; statistical functions take `(df, target, features)`. |
+| **threshold** | Probability above which a classifier predicts the positive class. |
+| **fold / outer / inner** | A cross-validation split; with a grid, the search runs in inner folds inside each outer fold (nested CV). |
 | **golden** | The captured legacy output a parity test compares against. |
 
 ## Legacy → misato
@@ -55,3 +57,7 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `pca_plots.plot_scree(model, feature_names, threshold_cum=)` | `misato.plots.diagnostics.scree(model, labels, threshold=)` (+ `misato.diagnostics.pca.explained_variance`, `kaiser_count`) |
 | `pca_plots.plot_loadings(model, feature_names, pc_x, pc_y)` | `misato.diagnostics.pca.loadings(model, names)` + `misato.plots.diagnostics.loadings_chart(...)` |
 | `pca_plots.plot_ppca_matrices(W, C_ppca, feature_names)` | `misato.plots.diagnostics.ppca_chart(W, C, names)` (+ `misato.diagnostics.pca.ppca_matrices`) |
+| `evaluador_cv.EvaluadorCV(pipeline, X_train, y_train, umbral, grupos)` | `misato.evaluation.cross_validation.CVEvaluator(pipeline, x, y, threshold, groups)` |
+| `.evaluar_cv / .resumen_metricas / .frecuencia_variables / .coeficientes / .pseudo_r2 / .bootstrap_ic / .ajustar_final` | `.evaluate / .metrics_summary / .feature_frequency / .coefficients / .pseudo_r2 / .bootstrap_ci / .fit_final` |
+| `.mejores_parametros(estabilidad=False / True)` | `.best_params() / .stability()` |
+| `.curvas_pr / .curva_umbral / .comparar_train_test / .matriz_confusion / .grafico_conjuntos / .grafico_parametros` | `misato.plots.evaluation.pr_curves / threshold_curve / train_test_chart / confusion_chart / sets_chart / params_chart` |

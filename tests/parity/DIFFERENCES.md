@@ -143,3 +143,18 @@ golden.
 | `plot_ppca_matrices(W, C, names)` is `plots.diagnostics.ppca_chart(W, C, names)`; the labelled matrices are `diagnostics.pca.ppca_matrices` | Same |
 | An unknown `pc_x` / `pc_y` raises `KeyError` naming the components | Legacy failed inside pandas |
 | `diagnostics.pca.explained_variance(model)` exposes the table the scree draws | It is a result in its own right |
+
+### evaluation (`evaluador_cv` → `misato.evaluation.cross_validation`, `misato.plots.evaluation`)
+
+| Difference | Reason |
+|---|---|
+| `EvaluadorCV(pipeline, X_train, y_train, umbral, grupos, ..., pickle=, dir_cache=)` is `CVEvaluator(pipeline, x, y, threshold, groups, ..., cache_dir=)`; the `pickle` alias is gone | English identifiers; one way to say it |
+| The cache goes through `misato.cache.cached` (label `cv`); `cache_dir` defaults to the `cache_dir` option instead of `<repo>/data/cache_cv` | One caching mechanism; no repository-relative paths in a package |
+| Methods: `evaluate(refit=)`, `metrics_summary`, `feature_frequency`, `coefficients`, `pseudo_r2`, `bootstrap_ci`, `threshold_tradeoff`, `train_test`, `confusion`, `best_params`, `stability`, `fit_final` | English identifiers |
+| Nothing prints. `metrics_summary` and `pseudo_r2` return their table (legacy `resumen_metricas` printed and returned `None`); `best_params(stability=True)`'s printed summary is `stability()`'s tables | Results are values |
+| Charts are functions of an evaluated `CVEvaluator` in `plots.evaluation`: `pr_curves`, `threshold_curve`, `train_test_chart`, `confusion_chart`, `sets_chart`, `params_chart` | Computation never draws |
+| `curva_umbral` stored `k_intersect`; now `crossing(ev.threshold_tradeoff())` returns `(k, value)` | A result, not hidden state |
+| `comparar_train_test` stored the table in `train_test`; now `train_test()` returns it and `train_test_chart` draws it | Same |
+| Result columns are English (`count`, `pct`, `coef_mean`, `aor`, `estimate`, `ci_lower`, ...; see `tests/parity/test_evaluation.py`) | English identifiers |
+| `metrics_summary` parity is checked by formatting the returned table the legacy way and comparing it to the captured printout | The legacy only printed it |
+| Process note: this unit's implementation was written before its tests (the goldens predate both) | Logged deviation from TDD |

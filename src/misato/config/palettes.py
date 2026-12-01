@@ -54,6 +54,30 @@ VALUE_TEXT: Final = "#333333"
 THRESHOLD: Final = "red"
 REFERENCE: Final = "gray"
 
+#: Evaluation charts: text, the chosen hyper-parameter sets, and the ramp
+#: from the most to the least chosen value.
+EVAL_INK: Final = "#0B0B0B"
+EVAL_TEXT: Final = "#52514E"
+SETS: Final[tuple[str, ...]] = (
+    "#2A78D6",
+    "#EB6834",
+    "#1BAF7A",
+    "#EDA100",
+    "#E87BA4",
+)
+VALUE_RAMP: Final[tuple[str, ...]] = (
+    "#2A78D6",
+    "#6DA7EC",
+    "#9EC5F4",
+    "#CDE2FB",
+    "#E6F0FC",
+)
+#: Two series compared on one chart (train vs test, precision vs recall).
+FIRST_SERIES: Final = "#1F77B4"
+SECOND_SERIES: Final = "#FF7F0E"
+#: Colour map of confusion matrices.
+CONFUSION_CMAP: Final = "Blues"
+
 #: Default colours for the levels of a categorical variable, in order.
 CATEGORICAL: Final[tuple[str, ...]] = (
     "#5BA7DE",
