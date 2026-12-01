@@ -1,0 +1,31 @@
+# Parity ledger
+
+Goldens in `golden/` were captured from the legacy helpers
+(`initial_set_(intended_to_discard)/`, since deleted) by
+`tools/parity/capture.py`, on the fixtures in `tests/fixtures/datasets.py`.
+Parity means **the same data and the same text**: tables, dicts and numbers
+are equal (floats to `rtol=1e-9`), charts draw the same values and the same
+Spanish text. Colours, fonts and sizes are not compared.
+
+Everything below is a deliberate difference between legacy and `misato`.
+
+## Across the package
+
+| Difference | Reason |
+|---|---|
+| Charts never call `plt.show()`; they return the Axes / Figure | The caller decides when to show; tests and scripts stay headless |
+| No `sns.set_theme` / `rcParams` mutation; style is applied in a scoped `rc_context` | Importing or calling misato must not change global state |
+| No `IPython.display` / `print` side effects; methods return what they used to print | Results are values the caller can use |
+| Public identifiers, result columns and dict keys are English | One naming convention; each test maps legacy names explicitly |
+| Colours and fonts come from `config/` | One theme instead of seven palettes |
+
+## Volatile in the legacy itself (normalised before comparing)
+
+| Case | What varies | How the test compares |
+|---|---|---|
+| `comparison/boxplot_*` | seaborn strip-plot jitter is unseeded | only the value axis of the points is compared |
+| `evaluation/*` | `fit_time` / `score_time` columns and the times printed in the summary | timing columns and lines are dropped |
+
+## Per unit
+
+Each unit appends its own rows here when it lands.
