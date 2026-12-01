@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from tests.parity.cases import ALL_CASES
-from tests.parity.fingerprint import assert_same, run
+from tests.parity.fingerprint import RTOL, assert_same, run
 
 GOLDEN = Path(__file__).parent / "golden"
 
@@ -33,6 +33,7 @@ def assert_parity(
     *,
     keys: tuple[str, ...] = ("result", "figures", "shown", "error"),
     normalize: Normalizer | None = None,
+    rtol: float = RTOL,
 ) -> None:
     """Run ``call`` and assert it reproduces the golden on the given keys."""
     expected = golden(unit, name)
@@ -40,4 +41,4 @@ def assert_parity(
     if normalize is not None:
         expected, actual = normalize(expected), normalize(actual)
     for key in keys:
-        assert_same(actual[key], expected[key], f"{unit}/{name}.{key}")
+        assert_same(actual[key], expected[key], f"{unit}/{name}.{key}", rtol=rtol)

@@ -9,6 +9,7 @@ from misato.plots import intervals as plots
 from misato.stats import intervals
 from tests.parity.cases import DISTRIBUTIONS
 from tests.parity.check import assert_parity, case_names
+from tests.parity.fingerprint import RTOL
 
 UNIT = "intervals"
 
@@ -68,7 +69,14 @@ def test_every_case_is_covered() -> None:
     assert set(CALLS) == case_names(UNIT)
 
 
+#: The exact HPDI minimises its width with L-BFGS-B, whose default ftol
+#: (~2.2e-9) fixes the bound only to about sqrt(ftol) ~ 5e-5 relative, so the
+#: last digits depend on the platform's floating point.
+OPTIMIZER_RTOL = 1e-4
+
+
 @pytest.mark.parametrize("name", sorted(CALLS))
 def test_parity(name: str) -> None:
     # The legacy closed its figure; it is compared inside the result.
-    assert_parity(UNIT, name, CALLS[name], keys=("result", "shown", "error"))
+    rtol = OPTIMIZER_RTOL if name.endswith("_exact_hpdi") else RTOL
+    assert_parity(UNIT, name, CALLS[name], keys=("result", "shown", "error"), rtol=rtol)

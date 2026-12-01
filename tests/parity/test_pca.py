@@ -2,14 +2,30 @@
 
 from typing import Any
 
+import numpy as np
 import pytest
 
 from misato.diagnostics import pca
 from misato.plots import diagnostics as plots
-from tests.parity.cases import pca_inputs, ppca_inputs
-from tests.parity.check import assert_parity, case_names
+from tests.parity.cases import pca_inputs as captured_inputs
+from tests.parity.cases import ppca_inputs
+from tests.parity.check import assert_parity, case_names, golden
 
 UNIT = "pca"
+
+
+def pca_inputs() -> tuple[Any, list[str]]:
+    """The captured PCA, each component's sign aligned with the golden's.
+
+    A principal component is only defined up to sign, and scikit-learn
+    breaks ties by the last bit of the loadings (PC5 here splits +-0.7071
+    between two collinear features), so the sign differs by platform.
+    """
+    model, names = captured_inputs()
+    expected = golden(UNIT, "loadings")["result"][0].to_numpy()
+    signs = np.sign(np.sum(model.components_ * expected.T, axis=1))
+    model.components_ = model.components_ * signs[:, None]
+    return model, names
 
 
 def loadings_case(**kw: Any) -> Any:
@@ -46,7 +62,6 @@ def test_parity(name: str) -> None:
 
 @pytest.mark.parametrize("name", ["loadings", "loadings_pc23"])
 def test_loadings_table_parity(name: str) -> None:
-    from tests.parity.check import golden
     from tests.parity.fingerprint import assert_same
 
     expected = golden(UNIT, name)["result"][0]
@@ -72,7 +87,6 @@ def test_class_parity(name: str) -> None:
 
 
 def test_report_draws_the_legacy_scree_then_loadings() -> None:
-    from tests.parity.check import golden
     from tests.parity.fingerprint import assert_same, run
 
     actual = run(lambda: diag().report(threshold=60, pc_x="PC2", pc_y="PC3"))

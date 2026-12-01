@@ -73,7 +73,7 @@ These rules are why the layout looks the way it does. Keep them when adding code
 
 ## Parity tests
 
-`tests/parity/` holds goldens captured from the legacy code (`tools/parity/capture.py`) and one `test_<unit>.py` per unit that calls the new API on the same case inputs (`tests/parity/cases.py`) and compares fingerprints: same data and same text, not colours. Intentional differences are listed in `tests/parity/DIFFERENCES.md`; old → new names in `docs/glossary.md`.
+`tests/parity/` holds goldens captured from the legacy code (`tools/parity/capture.py`) and one `test_<unit>.py` per unit that calls the new API on the same case inputs (`tests/parity/cases.py`) and compares fingerprints: same data and same text, not colours. Intentional differences are listed in `tests/parity/DIFFERENCES.md`; old → new names in `docs/glossary.md`. Comparisons are by value so they hold on Linux and Windows and across supported dependency versions (see the ledger's header); never loosen `RTOL` globally to make a platform pass.
 
 ## History
 

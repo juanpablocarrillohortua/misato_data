@@ -12,9 +12,11 @@ Plotly and folium objects inside ``result`` are fingerprinted the same way.
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import io
 import math
+import re
 from collections.abc import Callable
 from typing import Any
 from unittest import mock
@@ -271,24 +273,64 @@ def run(call: Callable[[], Any]) -> dict[str, Any]:
 
 
 # ----------------------------------------------------------------- comparison
-def _close(a: float, b: float) -> bool:
+def _close(a: float, b: float, rtol: float = RTOL) -> bool:
     if math.isnan(a) and math.isnan(b):
         return True
-    return math.isclose(a, b, rel_tol=RTOL, abs_tol=ATOL)
+    return math.isclose(a, b, rel_tol=rtol, abs_tol=ATOL)
 
 
-def assert_same(actual: Any, expected: Any, path: str = "$") -> None:
-    """Recursive equality with float tolerance; the message names the path."""
+#: A rounded value printed as negative zero ("-0.00") is float noise around 0.
+_NEGATIVE_ZERO = re.compile(r"(?<![\d.])-(?=0(?:\.0+)?(?![\d.]))")
+
+
+def _text(value: str) -> str:
+    return _NEGATIVE_ZERO.sub("", value)
+
+
+def _typed_array(obj: Any) -> np.ndarray | None:
+    """Plotly's binary array (``{"dtype", "bdata"[, "shape"]}``) as numbers.
+
+    Compared by value, not by its base64 bytes: the last bit of a float may
+    differ between platforms.
+    """
+    if not (isinstance(obj, dict) and {"dtype", "bdata"} <= set(obj)):
+        return None
+    values = np.frombuffer(base64.b64decode(obj["bdata"]), dtype=obj["dtype"])
+    shape = obj.get("shape")
+    if shape:
+        values = values.reshape([int(n) for n in str(shape).split(",")])
+    return values.astype(float)
+
+
+def assert_same(
+    actual: Any, expected: Any, path: str = "$", *, rtol: float = RTOL
+) -> None:
+    """Recursive equality with float tolerance; the message names the path.
+
+    Floats compare within ``rtol`` (relative) and ``ATOL`` (absolute), plotly
+    binary arrays by value, and text with ``-0.00`` read as ``0.00``.
+    """
     if isinstance(expected, pd.DataFrame | pd.Series):
         assert isinstance(actual, type(expected)), f"{path}: type {type(actual)}"
         if isinstance(expected, pd.DataFrame):
             pd.testing.assert_frame_equal(
-                actual, expected, rtol=RTOL, atol=ATOL, check_dtype=False
+                actual, expected, rtol=rtol, atol=ATOL, check_dtype=False
             )
         else:
             pd.testing.assert_series_equal(
-                actual, expected, rtol=RTOL, atol=ATOL, check_dtype=False
+                actual, expected, rtol=rtol, atol=ATOL, check_dtype=False
             )
+        return
+    expected_array = _typed_array(expected)
+    if expected_array is not None:
+        actual_array = _typed_array(actual)
+        assert actual_array is not None, f"{path}: expected a binary array"
+        assert actual_array.shape == expected_array.shape, (
+            f"{path}: shape {actual_array.shape} != {expected_array.shape}"
+        )
+        assert np.allclose(
+            actual_array, expected_array, rtol=rtol, atol=ATOL, equal_nan=True
+        ), f"{path}: binary array values differ"
         return
     if isinstance(expected, dict):
         assert isinstance(actual, dict), f"{path}: expected dict, got {type(actual)}"
@@ -296,7 +338,7 @@ def assert_same(actual: Any, expected: Any, path: str = "$") -> None:
             f"{path}: keys {list(actual)} != {list(expected)}"
         )
         for k in expected:
-            assert_same(actual[k], expected[k], f"{path}.{k}")
+            assert_same(actual[k], expected[k], f"{path}.{k}", rtol=rtol)
         return
     if isinstance(expected, list | tuple | np.ndarray):
         actual_seq = (
@@ -313,11 +355,16 @@ def assert_same(actual: Any, expected: Any, path: str = "$") -> None:
             f"{path}: length {len(actual_seq)} != {len(expected_seq)}"
         )
         for i, (a, e) in enumerate(zip(actual_seq, expected_seq, strict=True)):
-            assert_same(a, e, f"{path}[{i}]")
+            assert_same(a, e, f"{path}[{i}]", rtol=rtol)
         return
     if isinstance(expected, float | np.floating) and isinstance(
         actual, int | float | np.integer | np.floating
     ):
-        assert _close(float(actual), float(expected)), f"{path}: {actual} != {expected}"
+        assert _close(float(actual), float(expected), rtol), (
+            f"{path}: {actual} != {expected}"
+        )
+        return
+    if isinstance(expected, str) and isinstance(actual, str):
+        assert _text(actual) == _text(expected), f"{path}: {actual!r} != {expected!r}"
         return
     assert actual == expected, f"{path}: {actual!r} != {expected!r}"

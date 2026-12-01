@@ -48,7 +48,15 @@ def test_every_case_is_covered() -> None:
     assert set(CALLS) == case_names(UNIT)
 
 
+#: Normality statistics come from scipy's test implementations, which are not
+#: bit-stable across scipy versions (Shapiro-Wilk differs at ~1e-9 between
+#: scipy 1.17 and 1.18); 1e-6 still catches any real change.
+STATISTIC_RTOL = 1e-6
+
+
 @pytest.mark.parametrize("name", sorted(CALLS))
 def test_parity(name: str) -> None:
     # The legacy closed its figure; the open-figure list is not comparable.
-    assert_parity(UNIT, name, CALLS[name], keys=("result", "shown", "error"))
+    assert_parity(
+        UNIT, name, CALLS[name], keys=("result", "shown", "error"), rtol=STATISTIC_RTOL
+    )

@@ -7,6 +7,16 @@ Parity means **the same data and the same text**: tables, dicts and numbers
 are equal (floats to `rtol=1e-9`), charts draw the same values and the same
 Spanish text. Colours, fonts and sizes are not compared.
 
+The goldens were captured on Windows; the comparison holds on any platform
+and supported dependency version by comparing values, never bit patterns:
+plotly binary arrays are decoded and compared as numbers, a rounded
+negative zero (`-0.00`) reads as `0.00`, PCA components are aligned in sign
+with the golden (a component is only defined up to sign), and two units
+widen `rtol` to the precision their algorithm has: normality statistics to
+`1e-6` (scipy's tests are not bit-stable across versions) and the exact
+HPDI to `1e-4` (an L-BFGS-B minimum). `tests/parity/test_fingerprint.py`
+pins that real differences still fail.
+
 Everything below is a deliberate difference between legacy and `misato`.
 
 ## Across the package
