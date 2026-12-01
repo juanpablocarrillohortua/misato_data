@@ -42,6 +42,21 @@ def _array(values: Any) -> list[Any]:
     return np.asarray(arr).tolist()
 
 
+def _draws(values: Any) -> bool:
+    """False for all-NaN data (e.g. seaborn's empty error bars): nothing is drawn."""
+    arr = np.asarray(values, dtype=float) if len(values) else np.zeros(0)
+    return bool(arr.size) and not np.isnan(arr).all()
+
+
+def _visible_patch(p: Patch) -> bool:
+    """False for hidden or zero-size rectangles (seaborn's legend handles)."""
+    if not p.get_visible():
+        return False
+    if isinstance(p, Rectangle):
+        return bool(p.get_width() or p.get_height())
+    return True
+
+
 def _patch(p: Patch) -> dict[str, Any]:
     if isinstance(p, Rectangle):
         return {
@@ -76,9 +91,9 @@ def _axes(ax: Axes) -> dict[str, Any]:
         "lines": [
             [_array(line.get_xdata()), _array(line.get_ydata())]
             for line in ax.get_lines()
-            if line.get_visible()
+            if line.get_visible() and _draws(line.get_ydata())
         ],
-        "patches": [_patch(p) for p in ax.patches if p.get_visible()],
+        "patches": [_patch(p) for p in ax.patches if _visible_patch(p)],
         "collections": [_collection(c) for c in ax.collections if c.get_visible()],
         "images": [_array(im.get_array()) for im in ax.get_images()]
         if any(isinstance(im, AxesImage) for im in ax.get_images())

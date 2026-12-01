@@ -29,3 +29,13 @@ Everything below is a deliberate difference between legacy and `misato`.
 ## Per unit
 
 Each unit appends its own rows here when it lands.
+
+### categorical (`fancy_barplot`, `segmented_bars` → `misato.plots.categorical`)
+
+| Difference | Reason |
+|---|---|
+| `fancy_bars` and `plot_cat_relation` are one function, `bars(df, x, hue=None)` | One calling contract; the grouped form is the `hue` case |
+| `segmented_bars(norm=)` takes `"segment"` / `"x"` / `"all"` instead of `"segmento"` / `"barra"` / `"all"` | English identifiers; `"x"` matches `bars(norm="x")` (each category sums 100%) |
+| `tight_layout()` only runs on a figure misato created | Legacy re-laid out the caller's figure when an `ax` was passed |
+| Grouped bars are drawn with `ax.bar` plus an explicit legend instead of `sns.barplot` | One bar primitive for all three charts; same geometry, labels and legend text |
+| Error messages are English and name the bad value; a missing column raises `KeyError` with suggestions | Consistent validation in `_core/validation.py` |

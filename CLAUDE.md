@@ -26,22 +26,26 @@ These rules are why the layout looks the way it does. Keep them when adding code
 1. **Layers with one-way dependencies:** `config` → `_core` → computation (`stats`, `diagnostics`, `evaluation`, `geo.regions/checks/distances`) → rendering (`plots`, `interactive`, `geo.maps`). Lower layers never import higher ones.
 2. **Computation never imports matplotlib or plotly.** It returns DataFrames or result dataclasses (base type in `_core/types.py`). Every chart lives in `plots/` (static) or `interactive/` (plotly) and consumes those results. A test is written once in `stats/` and reused by any chart.
 3. **Settings have exclusive files:**
-   - Hex colours go **only** in `config/palettes.py`.
-   - Fonts, sizes and text/grid colours go only in `config/theme.py`.
+   - Hex colours go **only** in `config/palettes.py` (including text, ink and grid colours).
+   - Font sizes, spacing and which palette colour plays which role go only in `config/theme.py`, which references `palettes`.
    - Numeric thresholds and caps go only in `config/defaults.py`.
    - User-facing text goes only in `config/locales/{es,en}.toml`, read via `_core/i18n.py`. Spanish is the default and English the fallback.
    - Identifiers and docstrings are English; only rendered text is localised.
-4. **Runtime options** use a pandas-style registry in `config/options.py`: `get_option`, `set_option`, `option_context`. Styling is applied only inside a scoped `matplotlib.rc_context`. Importing misato must not change global state.
+4. **Runtime options** use a pandas-style registry in `config/options.py`: `get_option`, `set_option`, `option_context`. Charts style their own artists from `THEME` (no `rcParams`, no `sns.set_theme`), so importing or calling misato never changes global state.
 5. **Interchangeable algorithms register by name** in `_core/registry.py`. This covers normality tests, dependence tests and correlation methods. `test="auto"` resolves there.
 6. **Calling contract:**
    - Plots: `func(df, x, hue=None, *, title=None, palette=None, ax=None, figsize=None) -> Axes`
    - Stats: `func(df, target, features=None, *, alpha=None) -> DataFrame | Result`
    - A `None` default means "read from config".
-7. **Shared logic goes in `_core/`.** Column validation, variable-kind resolution, transforms, subsampling and formatting each live there once. Before writing a helper in a public module, check `_core/`.
+7. **Shared logic goes in `_core/`.** Column validation, variable-kind resolution, frequency tables (`tables.shares`), transforms, subsampling and formatting each live there once. Chart plumbing shared by renderers (palette resolution, axes creation, bar drawing, axis styling) lives in `plots/_base.py`. Before writing a helper in a public module, check `_core/`.
 8. **Optional dependencies:**
    - The extras are `interactive` (plotly), `geo` (folium, IPython) and `ml` (scikit-learn).
    - Import them lazily through `_core/optional.py` so a missing extra raises an install hint.
    - Only `cache.py` uses joblib, and joblib is a core dependency. missingno is also a core dependency, used only by `plots/missing.py`.
+
+## Parity tests
+
+`tests/parity/` holds goldens captured from the legacy code (`tools/parity/capture.py`) and one `test_<unit>.py` per unit that calls the new API on the same case inputs (`tests/parity/cases.py`) and compares fingerprints: same data and same text, not colours. Intentional differences are listed in `tests/parity/DIFFERENCES.md`; old → new names in `docs/glossary.md`.
 
 ## Porting from the reference folder
 

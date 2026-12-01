@@ -3,3 +3,13 @@
 # Every sentence, axis label, title and verdict drawn on a figure lives here,
 # keyed by section and phrase id. Code never embeds user-facing text.
 # Missing keys fall back to en.toml.
+
+[common]
+count = "Conteo"
+percent = "Porcentaje"
+missing = "Sin datos"
+
+[categorical]
+distribution_of = "Distribución de {x}"
+distribution_by = "Distribución de {hue} por {x}"
+panel_title = "{segment} = {level}  (n={n:,})"

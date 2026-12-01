@@ -1,12 +1,16 @@
-"""Shared type aliases and result base types.
+"""Shared type aliases.
 
-Layer: core.
-
-Will define the ``Literal`` aliases used across the API (``Kind``,
-``Labels``, ``Norm``, ``Method``, ``NegStrategy``, ``TestName``) and the base
-dataclass that computation results inherit from (``to_frame()``,
-``to_dict()``).
-
-Absorbs: the ``Labels`` / ``Norm`` / ``Method`` literals duplicated in
-fancy_barplot, fancy_hist, segmented_bars and fancy_corr_matrix.
+Layer: core. Each ``Literal`` has a matching tuple of its values, so
+validation and typing read the same decision.
 """
+
+from __future__ import annotations
+
+from typing import Literal, get_args
+
+#: What to write on top of each bar.
+Labels = Literal["none", "count", "pct", "both"]
+LABELS: tuple[str, ...] = get_args(Labels)
+
+#: Which total a percentage is taken over in a two-way table.
+Along = Literal["rows", "columns", "all"]

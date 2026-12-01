@@ -1,10 +1,13 @@
 """Text formatting for labels, ticks and annotations.
 
 Layer: core.
-
-Will turn column names into readable labels, format counts and
-percentages, and build axis label text from locale strings.
-
-Absorbs: ``_pretty()`` and ``YLAB`` (fancy_barplot, fancy_hist,
-segmented_bars).
 """
+
+from __future__ import annotations
+
+from collections.abc import Hashable
+
+
+def pretty(name: Hashable) -> str:
+    """A column name as a readable label: ``"property_type"`` -> ``"Property Type"``."""
+    return str(name).replace("_", " ").title()

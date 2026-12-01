@@ -1,16 +1,36 @@
 """Every colour used by the package. The only file allowed to contain hex codes.
 
-Layer: config.
-
-Will define named palettes (categorical, binary, sequential, diverging,
-semantic positive/negative, dataset split colours, map marker colours) and
-the resolver that turns ``palette=None | str | list | dict`` plus a number of
-levels into concrete colours, extending with a generated palette when there
-are more levels than colours.
-
-Absorbs: ``PALETTE`` (fancy_barplot, fancy_hist, segmented_bars, map_graph),
-``_colors()`` (fancy_barplot, fancy_hist, segmented_bars),
-``PALETA_CONJUNTOS`` and ``RAMPA_VALORES`` (evaluador_cv), ``MARKER_HEX``
-(map_graph), ``ROW_COLORS`` (cred_intervals), the hard-coded ``"mako"`` and
-``"Tealgrn"`` defaults and ``color="#7b51d3"`` (mutual_inf_plot).
+Layer: config. Pure data: resolving a ``palette=`` argument into concrete
+colours needs seaborn, so that lives with the renderers in
+:mod:`misato.plots._base`.
 """
+
+from __future__ import annotations
+
+from typing import Final
+
+#: Titles, bar labels and other emphasised text.
+INK: Final = "#1F2E3D"
+#: Axis labels and tick labels.
+TEXT: Final = "#4A4A4A"
+#: Grid lines.
+GRID: Final = "#E2E8F0"
+#: Axes background.
+BACKGROUND: Final = "white"
+
+#: Default colours for the levels of a categorical variable, in order.
+CATEGORICAL: Final[tuple[str, ...]] = (
+    "#5BA7DE",
+    "#E28585",
+    "#7FC4A0",
+    "#F0B26B",
+    "#9B8FC7",
+    "#96A5A5",
+    "#6FC3D0",
+    "#D98CB3",
+)
+
+#: Saturation and lightness of the generated palette used when a variable
+#: has more levels than :data:`CATEGORICAL` has colours.
+OVERFLOW_SATURATION: Final = 0.55
+OVERFLOW_LIGHTNESS: Final = 0.68
