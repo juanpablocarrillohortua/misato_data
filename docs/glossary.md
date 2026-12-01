@@ -35,3 +35,9 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `cred_intervals.colas_iguales_exacto / hpdi_exacto / colas_iguales_mcmc / hpdi_mcmc` | `misato.stats.intervals.equal_tail / hpdi / equal_tail_mcmc / hpdi_mcmc` |
 | `cred_intervals.credible_intervals(dist, nivel)` | `misato.stats.intervals.credible_intervals(dist, level)` |
 | `cred_intervals.credible_intervals(..., plot=True).attrs["fig"]` | `misato.plots.intervals.credible_intervals(dist, level)` |
+| `fancy_corr_matrix.fancy_corr_matrix(df, cols, method)` | `misato.plots.correlation.corr_matrix(df, cols, method=)` (matrix: `misato.stats.correlation.matrix`) |
+| `corr_vector.plot_target_correlation(df, columns, target_col)` | `misato.plots.correlation.target_correlation(df, target, features)` |
+| `mutual_inf_plot.calcular_correlacion(df, target, predictoras, metodo)` | `misato.stats.correlation.with_target(df, target, features, method=, complete_cases=True)` |
+| `mutual_inf_plot.calcular_informacion_mutua(...)` | `misato.stats.relevance.mutual_information(...)` |
+| `mutual_inf_plot.calcular_score_relevancia(..., pesos)` | `misato.stats.relevance.relevance(..., weights=)` |
+| `mutual_inf_plot.graficar_score_relevancia(df_score, ...)` | `misato.plots.correlation.relevance(score, ...)` |

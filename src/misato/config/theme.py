@@ -68,6 +68,31 @@ class IntervalPanel:
 
 
 @dataclass(frozen=True)
+class CorrelationPanel:
+    """Sizes of correlation heatmaps and the relevance chart."""
+
+    cell_line_width: float = 1.5
+    matrix_colorbar_shrink: float = 0.8
+    max_annotation_size: float = 12.0
+    min_annotation_size: float = 6.0
+    target_figsize: tuple[float, float] = (6.0, 10.0)
+    target_dpi: int = 150
+    target_colorbar_shrink: float = 0.7
+    target_title_size: float = 15.0
+    target_subtitle_size: float = 9.0
+    relevance_figsize: tuple[float, float] = (10.0, 8.0)
+    relevance_title_size: float = 22.0
+    relevance_subtitle_size: float = 13.0
+    relevance_bar_height: float = 0.6
+    relevance_value_size: float = 9.0
+    relevance_label_size: float = 11.0
+    relevance_value_offset: float = 0.008
+    relevance_xmax: float = 1.12
+    relevance_margins: tuple[float, float, float, float] = (0.90, 0.18, 0.95, 0.10)
+    """``subplots_adjust`` top, left, right, bottom."""
+
+
+@dataclass(frozen=True)
 class Theme:
     """Sizes and roles shared by every static chart."""
 
@@ -122,6 +147,7 @@ class Theme:
 
     normality: NormalityPanel = field(default_factory=NormalityPanel)
     intervals: IntervalPanel = field(default_factory=IntervalPanel)
+    correlation: CorrelationPanel = field(default_factory=CorrelationPanel)
 
 
 THEME = Theme()

@@ -83,3 +83,16 @@ golden.
 | `credible_intervals(plot=True)` stored the figure in `df.attrs["fig"]`; now `plots.intervals.credible_intervals(dist, level)` returns the `Figure` | Computation never draws |
 | A `level` outside (0, 1) raises `ValueError` | Legacy returned NaN bounds silently |
 | The fingerprint compares figures stored in a DataFrame's `attrs` | `assert_frame_equal` ignores attrs |
+
+### correlation (`fancy_corr_matrix`, `corr_vector`, `mutual_inf_plot` → `misato.stats.correlation`, `misato.stats.relevance`, `misato.plots.correlation`)
+
+| Difference | Reason |
+|---|---|
+| The two "correlation with target" functions are one, `stats.correlation.with_target(df, target, features, complete_cases=)`; `corr_vector` used pairwise rows, `calcular_correlacion` complete cases | Same computation, one flag for the only difference |
+| `plot_target_correlation(df, columns, target_col)` is `plots.correlation.target_correlation(df, target, features)` and returns the Axes (was `(fig, ax)`) | One calling contract |
+| `graficar_score_relevancia(...)` is `plots.correlation.relevance(score)`, returns the Axes, never calls `show()` | Same |
+| `analizar_relevancia_caracteristicas` is gone: `stats.relevance.relevance(...)` then `plots.correlation.relevance(score)` | Computation and drawing are separate calls |
+| Result names are English: series `correlation` / `mutual_information`; score columns `correlation`, `mutual_information`, `correlation_scaled`, `mi_scaled`, `score` | English identifiers |
+| `target` has no default (legacy defaulted to `"is_popular"`) | That was the dataset of the original project |
+| A non-numeric target raises `TypeError` | Consistent with the other numeric checks |
+| Relevance needs the `ml` extra; a missing scikit-learn raises `ImportError` naming it | Optional dependencies are lazy |

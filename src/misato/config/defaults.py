@@ -43,3 +43,10 @@ KDE_MAX_N: Final = 20_000
 N_SIM: Final = 100_000
 #: Seed of the sampled interval methods.
 INTERVAL_SEED: Final = 42
+
+# --- Correlation and relevance ----------------------------------------
+#: Kendall's tau is O(n²); above this many rows it runs on a sample.
+KENDALL_MAX: Final = 20_000
+KENDALL_SEED: Final = 0
+#: Seed of the mutual-information estimator.
+RELEVANCE_SEED: Final = 42

@@ -40,6 +40,16 @@ INTERVALS: Final[dict[tuple[str, str], str]] = {
     ("mcmc", "hpdi"): "#B07AA1",
 }
 
+#: Diverging colour map of correlation matrices: seaborn
+#: ``diverging_palette(low_hue, high_hue, s=, l=)``.
+DIVERGING_HUES: Final = (15, 210)
+DIVERGING_SATURATION: Final = 75
+DIVERGING_LIGHTNESS: Final = 60
+#: Bars of a single ranked score (relevance).
+SCORE: Final = "#7B51D3"
+#: Number text on light backgrounds.
+VALUE_TEXT: Final = "#333333"
+
 #: Default colours for the levels of a categorical variable, in order.
 CATEGORICAL: Final[tuple[str, ...]] = (
     "#5BA7DE",
