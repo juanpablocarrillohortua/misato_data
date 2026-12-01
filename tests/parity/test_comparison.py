@@ -46,7 +46,9 @@ def test_every_case_is_covered() -> None:
 def test_parity(name: str) -> None:
     call, axis = CALLS[name]
     assert_parity(
-        UNIT, name, call,
+        UNIT,
+        name,
+        call,
         keys=("figures", "shown", "error"),  # legacy returned None after show()
         normalize=value_axis_only(axis),
     )

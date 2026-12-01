@@ -146,13 +146,19 @@ def _folium(m: Any) -> dict[str, Any]:
         for child in node._children.values():
             if type(child).__name__ in {"Marker", "CircleMarker"}:
                 tip = getattr(child, "tooltip", None) or next(
-                    (c for c in child._children.values()
-                     if type(c).__name__ == "Tooltip"),
+                    (
+                        c
+                        for c in child._children.values()
+                        if type(c).__name__ == "Tooltip"
+                    ),
                     None,
                 )
                 popup = next(
-                    (c for c in child._children.values()
-                     if type(c).__name__ == "Popup"),
+                    (
+                        c
+                        for c in child._children.values()
+                        if type(c).__name__ == "Popup"
+                    ),
                     None,
                 )
                 markers.append(
@@ -208,8 +214,10 @@ def result_fingerprint(obj: Any) -> Any:
         return {"figure": figure_fingerprint(obj)}
     if _is_mpl(obj):
         return "<matplotlib>"
-    if isinstance(obj, np.ndarray) and obj.dtype == object and all(
-        _is_mpl(o) for o in obj.ravel()
+    if (
+        isinstance(obj, np.ndarray)
+        and obj.dtype == object
+        and all(_is_mpl(o) for o in obj.ravel())
     ):
         return "<matplotlib>"
     if module.startswith("plotly"):
@@ -291,12 +299,16 @@ def assert_same(actual: Any, expected: Any, path: str = "$") -> None:
             assert_same(actual[k], expected[k], f"{path}.{k}")
         return
     if isinstance(expected, list | tuple | np.ndarray):
-        actual_seq = list(np.asarray(actual, dtype=object).tolist()) if isinstance(
-            actual, np.ndarray
-        ) else list(actual)
-        expected_seq = list(np.asarray(expected, dtype=object).tolist()) if isinstance(
-            expected, np.ndarray
-        ) else list(expected)
+        actual_seq = (
+            list(np.asarray(actual, dtype=object).tolist())
+            if isinstance(actual, np.ndarray)
+            else list(actual)
+        )
+        expected_seq = (
+            list(np.asarray(expected, dtype=object).tolist())
+            if isinstance(expected, np.ndarray)
+            else list(expected)
+        )
         assert len(actual_seq) == len(expected_seq), (
             f"{path}: length {len(actual_seq)} != {len(expected_seq)}"
         )

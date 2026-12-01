@@ -20,6 +20,23 @@ mypy                              # strict type check of src/misato
 python -m build                   # sdist + wheel
 ```
 
+Quality gates (ub-mode), all run from the dev environment:
+
+```sh
+# CRAP < 10 for every function (complexity x missing coverage)
+pytest --cov=misato --cov-report=json:coverage.json -q
+python tools/quality/crap.py coverage.json
+
+# no duplicated blocks
+pylint --disable=all --enable=duplicate-code --min-similarity-lines=4 --ignore-imports=y src/misato
+
+# mutation testing: run `cosmic-ray baseline` first, see tools/quality/cosmic-ray.toml
+cosmic-ray init tools/quality/cosmic-ray.toml session.sqlite
+cosmic-ray baseline tools/quality/cosmic-ray.toml
+cosmic-ray exec tools/quality/cosmic-ray.toml session.sqlite
+cr-report session.sqlite --show-pending
+```
+
 ## Architecture rules
 
 These rules are why the layout looks the way it does. Keep them when adding code.

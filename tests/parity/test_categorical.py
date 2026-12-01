@@ -14,7 +14,10 @@ CALLS = {
         df(), "stratum", pct=True, labels="both", top=4, rot=30
     ),
     "bars_order_title": lambda: cat.bars(
-        df(), "property_type", labels="count", title="Tipos",
+        df(),
+        "property_type",
+        labels="count",
+        title="Tipos",
         order=["lote", "casa", "inexistente"],
     ),
     "relation_x": lambda: cat.bars(df(), "property_type", "is_popular", labels="count"),

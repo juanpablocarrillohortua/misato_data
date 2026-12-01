@@ -72,7 +72,9 @@ def test_segmented_bars_gives_one_panel_per_segment(frame: pd.DataFrame) -> None
     axes = cat.segmented_bars(frame, "flag", "kind")
     assert len(axes) == 3
     assert [ax.get_title(loc="left") for ax in axes] == [
-        "Kind = a  (n=6)", "Kind = b  (n=3)", "Kind = c  (n=1)"
+        "Kind = a  (n=6)",
+        "Kind = b  (n=3)",
+        "Kind = c  (n=1)",
     ]
 
 

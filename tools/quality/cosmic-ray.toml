@@ -1,0 +1,23 @@
+# Mutation testing (ub-mode "mutator" gate) of the core computation modules.
+# Run from the repo root, with the dev environment ACTIVATED so that
+# "python" below is the interpreter that has misato's dependencies:
+#   cosmic-ray init tools/quality/cosmic-ray.toml <session>.sqlite
+#   cosmic-ray baseline tools/quality/cosmic-ray.toml   # must pass first!
+#   cosmic-ray exec tools/quality/cosmic-ray.toml <session>.sqlite
+#   cr-report <session>.sqlite --show-pending
+# Without the baseline check, an interpreter that cannot import the tests
+# makes every mutant look "killed" (it happened: 753/753 false kills).
+[cosmic-ray]
+module-path = [
+    "src/misato/_core",
+    "src/misato/config/options.py",
+    "src/misato/cache.py",
+    "src/misato/geo/checks.py",
+    "src/misato/geo/distances.py",
+]
+timeout = 120.0
+excluded-modules = []
+test-command = "python -m pytest -x -q -p no:cacheprovider tests/test_core tests/test_config tests/test_cache.py tests/test_geo tests/test_plots/test_categorical.py tests/test_plots/test_distribution.py tests/test_stats/test_normality.py tests/test_stats/test_association.py tests/test_architecture.py"
+
+[cosmic-ray.distributor]
+name = "local"

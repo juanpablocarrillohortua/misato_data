@@ -96,9 +96,7 @@ CALLS: dict[str, tuple[Any, tuple[str, ...]]] = {
     ),
     "relevance_plot": (
         lambda: plots.relevance(
-            relevance.score(
-                df().dropna(), "is_popular", ["area", "rooms", "stratum"]
-            ),
+            relevance.score(df().dropna(), "is_popular", ["area", "rooms", "stratum"]),
             top_n=2,
         ),
         FIGURE_ONLY,

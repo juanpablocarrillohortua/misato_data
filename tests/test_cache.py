@@ -68,3 +68,30 @@ def test_cache_dir_defaults_to_the_option(tmp_path: Path) -> None:
 
         assert value() == "ok"
     assert list((tmp_path / "opt").glob("value_*.pkl"))
+
+
+def test_a_function_without_source_is_keyed_by_its_name(tmp_path: Path) -> None:
+    namespace: dict[str, object] = {}
+    exec("def generated(x):\n    return x + 1\n", namespace)  # noqa: S102 - no source file
+    fast = cached(cache_dir=tmp_path)(namespace["generated"])  # type: ignore[arg-type]
+    assert fast(1) == 2 and fast(1) == 2
+    assert len(list(tmp_path.glob("generated_*.pkl"))) == 1
+
+
+def test_the_cached_function_keeps_its_name_and_docs(tmp_path: Path) -> None:
+    @cached(cache_dir=tmp_path)
+    def documented() -> int:
+        """Return one."""
+        return 1
+
+    assert documented.__name__ == "documented"
+    assert documented.__doc__ == "Return one."
+
+
+def test_missing_parent_folders_are_created(tmp_path: Path) -> None:
+    @cached(cache_dir=tmp_path / "a" / "b" / "c")
+    def value() -> int:
+        return 3
+
+    assert value() == 3
+    assert list((tmp_path / "a" / "b" / "c").glob("value_*.pkl"))

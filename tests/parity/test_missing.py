@@ -12,6 +12,8 @@ def test_every_case_is_covered() -> None:
 def test_parity() -> None:
     # The legacy returned None after show(); the figure is compared.
     assert_parity(
-        "missing", "matrix", lambda: missing.missing_matrix(df()),
+        "missing",
+        "matrix",
+        lambda: missing.missing_matrix(df()),
         keys=("figures", "shown", "error"),
     )

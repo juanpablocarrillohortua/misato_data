@@ -24,9 +24,7 @@ def test_equal_tail_leaves_half_the_mass_out_on_each_side() -> None:
 
 
 @pytest.mark.parametrize("method", [intervals.equal_tail, intervals.hpdi])
-def test_exact_intervals_cover_the_requested_mass(
-    skewed: Any, method: Any
-) -> None:
+def test_exact_intervals_cover_the_requested_mass(skewed: Any, method: Any) -> None:
     low, high = method(skewed, 0.9)
     assert np.isclose(skewed.cdf(high) - skewed.cdf(low), 0.9, atol=1e-6)
 

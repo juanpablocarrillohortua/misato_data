@@ -54,8 +54,10 @@ def test_every_case_is_covered() -> None:
 
 @pytest.mark.parametrize("name", sorted(CALLS))
 def test_parity(name: str) -> None:
-    keys = ("figures", "shown", "error") if name in RETURNS_NOW else (
-        "result", "figures", "shown", "error"
+    keys = (
+        ("figures", "shown", "error")
+        if name in RETURNS_NOW
+        else ("result", "figures", "shown", "error")
     )
     normalize = without_ticks if name in RETURNS_NOW else None
     assert_parity(UNIT, name, CALLS[name], keys=keys, normalize=normalize)

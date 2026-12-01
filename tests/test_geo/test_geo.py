@@ -81,3 +81,26 @@ def test_create_map_refuses_when_no_row_has_coordinates() -> None:
 def test_create_map_rejects_unknown_marker_colours(points: pd.DataFrame) -> None:
     with pytest.raises(ValueError, match="folium"):
         maps.create_map(points, "lat", "lon", label="kind", colors={"a": "#123456"})
+
+
+@pytest.mark.parametrize(
+    ("lat", "lon"),
+    [(0.0, 0.5), (1.0, 0.5), (0.5, 0.0), (0.5, 1.0), (0.0, 0.0), (1.0, 1.0)],
+)
+def test_every_edge_and_corner_of_the_box_is_inside(lat: float, lon: float) -> None:
+    assert checks.point_inside(lat, lon, BOX)
+    mask = checks.inside_bbox_mask(pd.Series([lat]), pd.Series([lon]), BOX)
+    assert mask.tolist() == [True]
+
+
+@pytest.mark.parametrize(
+    ("lat", "lon"), [(-0.01, 0.5), (1.01, 0.5), (0.5, -0.01), (0.5, 1.01)]
+)
+def test_just_past_each_edge_is_outside(lat: float, lon: float) -> None:
+    assert not checks.point_inside(lat, lon, BOX)
+
+
+def test_counting_no_points_reports_zero_percent_outside() -> None:
+    empty = pd.Series([], dtype=float)
+    summary = checks.count_outside(empty, empty, BOX)
+    assert summary["total"] == 0 and summary["pct_outside"] == 0.0
