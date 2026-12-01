@@ -50,8 +50,7 @@ def metrics() -> tuple[pd.DataFrame, ...]:
     return tuple(frame.rename(columns=METRICS) for frame in d().influence_metrics())
 
 
-def shown(check: InfluenceCheck) -> tuple[Any, ...]:
-    influence_plot(check).show()
+def renamed(check: InfluenceCheck) -> tuple[Any, ...]:
     return (
         check.table.rename(columns=DIAGNOSIS),
         check.influential.rename(DIAGNOSIS["cooks_distance"]),
@@ -60,16 +59,28 @@ def shown(check: InfluenceCheck) -> tuple[Any, ...]:
 
 
 def diagnosis(diag: OLSDiagnostics) -> tuple[Any, ...]:
-    return shown(diag.influence_table(regression()))
+    check = diag.influence_table(regression())
+    influence_plot(check).show()
+    return renamed(check)
 
 
 def full_report() -> tuple[Any, ...]:
-    """Everything the legacy report produced, from report() and its charts."""
+    """Everything the legacy report produced, from one report() call."""
     report = d().report(regression())
-    assert report.check is not None
-    plots.residuals_vs_fitted(ols_model())
-    plots.residual_qq(ols_model())
-    return shown(report.check)
+    assert report.check is not None and report.influence_figure is not None
+    report.influence_figure.show()  # the legacy showed it; misato returns it
+    return renamed(report.check)
+
+
+def panels(run: dict[str, Any]) -> dict[str, Any]:
+    """One figure of all panels: legacy drew two figures, misato one with two."""
+    figures = run["figures"]
+    merged = {
+        "suptitle": "".join(f["suptitle"] for f in figures),
+        "texts": [text for f in figures for text in f["texts"]],
+        "axes": [ax for f in figures for ax in f["axes"]],
+    }
+    return {**run, "figures": [merged]}
 
 
 CALLS = {
@@ -111,4 +122,5 @@ def test_parity(name: str) -> None:
         if name in NO_RESULT
         else ("result", "figures", "shown", "error")
     )
-    assert_parity(UNIT, name, CALLS[name], keys=keys)
+    normalize = panels if name == "full_report" else None
+    assert_parity(UNIT, name, CALLS[name], keys=keys, normalize=normalize)

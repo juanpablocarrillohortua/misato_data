@@ -119,6 +119,7 @@ golden.
 | `cached` logs to the `misato.cache` logger instead of printing; `cache_dir` defaults to the `cache_dir` option | No print side effects |
 | `condition_index(df, features)` is public | It is a diagnostic in its own right |
 | `content_hash` is byte-identical to the legacy one | Existing cache files stay valid |
+| `high` flags VIF > 5 (`VIF_HIGH`; legacy `VIF_ALTO` was 10). The fixtures have no VIF between 5 and 10, so parity is unaffected | Stricter rule of thumb: the legacy notes already call VIF 5-10 appreciable collinearity |
 
 ### regression (`fast_OLS` → `misato.diagnostics.regression`, `misato.plots.diagnostics`, `misato.interactive.influence`)
 
@@ -128,7 +129,8 @@ golden.
 | No method prints or calls `display()`; `mostrar=` is gone. The values that used to be printed are the returned values | Results are values |
 | The residual charts are `plots.diagnostics.residuals_vs_fitted(model)` / `residual_qq(model)` returning Axes | Computation never draws |
 | The plotly influence chart is `interactive.influence.influence_plot(check)` and returns the figure instead of calling `show()` | Same |
-| `reporte_completo(df)` is `report(df, alpha=, hc3=)`: it returns a frozen `OLSReport` (tables and values as attributes) instead of printing, and `str(report)` is the legacy printout, line for line. Its charts are `plots.diagnostics.ols_report(model)` (both residual panels on one figure) and `interactive.influence.influence_plot(report.check)` | Results are values; computation never draws |
+| `reporte_completo(df)` is `report(df, alpha=, hc3=, plot=True)`: it returns a frozen `OLSReport` (tables and values as attributes) instead of printing, and `str(report)` is the legacy printout, line for line. It draws the same charts and keeps them on the report (`residuals_ax`, `qq_ax`, `influence_figure`) instead of showing them; `plot=False` computes values only | Results are values; nothing is shown |
+| The residual chart and its Q-Q plot are two panels of one figure (`plots.diagnostics.ols_report`), not two figures; parity compares the panels in order | One report, one figure |
 | Influence columns are `studentized_residual`, `leverage`, `cooks_distance` (both in `influence_metrics` and `influence_table`, which now share one computation and one set of limits) | Legacy computed the same measures twice under two naming schemes |
 | `influence_metrics` returns a named tuple `(table, outliers_y, high_leverage, influential)` | Self-describing; still unpacks like the legacy tuple |
 | A non-model argument raises `TypeError` | Validation at the boundary |
@@ -143,6 +145,7 @@ golden.
 | `plot_ppca_matrices(W, C, names)` is `plots.diagnostics.ppca_chart(W, C, names)`; the labelled matrices are `diagnostics.pca.ppca_matrices` | Same |
 | An unknown `pc_x` / `pc_y` raises `KeyError` naming the components | Legacy failed inside pandas |
 | `diagnostics.pca.explained_variance(model)` exposes the table the scree draws | It is a result in its own right |
+| New `diagnostics.pca.PCADiagnostics(model, names)` bundles the tables and both charts (`.scree`, `.loadings_chart`, `.report(plot=True)` → `PCAReport`); its scree labels are the component names, and it is checked against the same goldens | One object per fitted model, like `OLSDiagnostics` |
 
 ### evaluation (`evaluador_cv` → `misato.evaluation.cross_validation`, `misato.plots.evaluation`)
 

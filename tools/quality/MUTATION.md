@@ -23,3 +23,22 @@ modules (`_core/*`, `config/options.py`, `cache.py`, `geo/checks.py`,
 - **No behaviour**: removing `@cache` on the locale loader (speed only),
   `frozen=False` on the private `_Option` dataclass, `or`→`and` in
   `infer_kind` (the other branch reaches the same kind).
+
+## OLS report and PCADiagnostics (`diagnostics/regression.py`, `diagnostics/pca.py`)
+
+Session on a working-tree copy, scoped to the two modules: 370 mutants,
+111 survivors on that copy. Tests written afterwards kill every killable one
+(each kill confirmed by applying the mutant by hand): the strict
+significance bound, `p == alpha`, the alpha percentage, both constructor
+checks (`or`→`and`), the names-length check (`shape[1]`, `!=`), keyword-only
+options, the scree default (now `SCREE_THRESHOLD`), `kaiser_count`'s `> 1`,
+`PCAReport` frozen, and the Q-Q `fit=True` (both entry points). Equivalent:
+
+- **Annotations** (91): `float | None`, `InfluenceCheck | None`, ... are
+  never evaluated.
+- **Ties on continuous limits** (6): `>`→`>=` against the studentized,
+  leverage and Cook limits; a measure never equals its limit exactly.
+- **`review`'s `|`→`^` on the studentized term**: `^` binds tighter, so it
+  only differs for a row that is high-leverage, has |r| > 2 and is not
+  influential. Cook = r²/p · h/(1-h) > (4/p)·(2p/n) = 8/n > 4/n rules it out.
+- **`!=`→`is not`** on the names count: small ints are cached in CPython.

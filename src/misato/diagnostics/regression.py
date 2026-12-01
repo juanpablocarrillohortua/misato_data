@@ -38,21 +38,25 @@ def _significant(table: pd.DataFrame, alpha: float, hc3: bool) -> pd.DataFrame:
 
 def _decision_lines(tests: pd.DataFrame, alpha: float) -> list[str]:
     """One sentence per row of :meth:`OLSDiagnostics.hypothesis_tests`."""
-    lines = []
-    for name, statistic, p in tests[["test", "statistic", "p_value"]].itertuples(
-        index=False
-    ):
-        if pd.isna(p):
-            lines.append(t("regression.durbin_watson", name=name, value=statistic))
-            continue
-        rejected, not_rejected = _READINGS[name]
-        key, text = (
-            ("regression.rejected", rejected)
-            if p < alpha
-            else ("regression.not_rejected", not_rejected)
+    return [
+        _decision_line(name, statistic, p, alpha)
+        for name, statistic, p in tests[["test", "statistic", "p_value"]].itertuples(
+            index=False
         )
-        lines.append(t(key, name=name, pct=100 * alpha, text=t(text)))
-    return lines
+    ]
+
+
+def _decision_line(name: str, statistic: float, p: float, alpha: float) -> str:
+    """The decision on one test; without a p-value, its heuristic reading."""
+    if pd.isna(p):
+        return t("regression.durbin_watson", name=name, value=statistic)
+    rejected, not_rejected = _READINGS[name]
+    key, text = (
+        ("regression.rejected", rejected)
+        if p < alpha
+        else ("regression.not_rejected", not_rejected)
+    )
+    return t(key, name=name, pct=100 * alpha, text=t(text))
 
 
 class InfluenceMetrics(NamedTuple):
@@ -78,9 +82,9 @@ class OLSReport:
     """Every diagnostic of a fitted OLS model, computed once.
 
     Built by :meth:`OLSDiagnostics.report`. ``str(report)`` is the summary
-    text in the current locale; the residual charts are
-    :func:`misato.plots.diagnostics.ols_report` and the influence chart is
-    :func:`misato.interactive.influence.influence_plot` of ``report.check``.
+    text in the current locale. With ``plot=True`` the report also holds its
+    charts: :func:`misato.plots.diagnostics.ols_report` (residuals and their
+    Q-Q plot) and :func:`misato.interactive.influence.influence_plot`.
     """
 
     alpha: float
@@ -96,6 +100,12 @@ class OLSReport:
     leverage_limit: float
     cook_limit: float
     check: InfluenceCheck | None
+    #: Residuals against fitted values (matplotlib Axes); ``None`` when not drawn.
+    residuals_ax: Any = None
+    #: Q-Q plot of the residuals against the normal, 45° line (same figure).
+    qq_ax: Any = None
+    #: Plotly influence chart of ``check``; drawn only when ``df`` was given.
+    influence_figure: Any = None
 
     @property
     def significant(self) -> pd.DataFrame:
@@ -135,6 +145,24 @@ class OLSReport:
 
     def __str__(self) -> str:
         return "\n".join(self.lines())
+
+
+def _charts(model: Any, check: InfluenceCheck | None) -> tuple[Any, Any, Any]:
+    """``(residuals_ax, qq_ax, influence_figure)`` of an OLS report.
+
+    The lazy bridge to rendering (CLAUDE.md rule 2): imported here, never at
+    module level. The optional plotly chart comes first, so a missing extra
+    fails before any figure is opened.
+    """
+    figure = None
+    if check is not None:
+        from misato.interactive.influence import influence_plot
+
+        figure = influence_plot(check)
+    from misato.plots.diagnostics import ols_report
+
+    residuals_ax, qq_ax = ols_report(model)
+    return residuals_ax, qq_ax, figure
 
 
 class OLSDiagnostics:
@@ -290,15 +318,23 @@ class OLSDiagnostics:
         *,
         alpha: float | None = None,
         hc3: bool = False,
+        plot: bool = True,
     ) -> OLSReport:
         """Every diagnostic at once; ``df`` (the fitted rows) adds the influence check.
 
-        ``str(result)`` is the summary text in the current locale.
+        ``str(result)`` is the summary text in the current locale. With
+        ``plot=True`` the result also holds the residual chart, the residual
+        Q-Q plot and, when ``df`` is given, the influence chart (which needs
+        the ``interactive`` extra). ``plot=False`` computes values only.
         """
         alpha = ALPHA if alpha is None else alpha
         r_squared, adj_r_squared = self.goodness_of_fit()
         f_statistic, f_p_value = self.f_test()
         leverage_limit, cook_limit = self._limits()
+        check = None if df is None else self.influence_table(df)
+        residuals_ax, qq_ax, figure = (
+            _charts(self.model, check) if plot else (None, None, None)
+        )
         return OLSReport(
             alpha=alpha,
             hc3=hc3,
@@ -312,5 +348,8 @@ class OLSDiagnostics:
             influence=self.influence_metrics(),
             leverage_limit=leverage_limit,
             cook_limit=cook_limit,
-            check=None if df is None else self.influence_table(df),
+            check=check,
+            residuals_ax=residuals_ax,
+            qq_ax=qq_ax,
+            influence_figure=figure,
         )

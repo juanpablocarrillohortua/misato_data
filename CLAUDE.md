@@ -41,8 +41,9 @@ cr-report session.sqlite --show-pending
 
 These rules are why the layout looks the way it does. Keep them when adding code.
 
-1. **Layers with one-way dependencies:** `config` → `_core` → computation (`stats`, `diagnostics`, `evaluation`, `geo.regions/checks/distances`) → rendering (`plots`, `interactive`, `geo.maps`). Lower layers never import higher ones.
+1. **Layers with one-way dependencies:** `config` → `_core` → computation (`stats`, `diagnostics`, `evaluation`, `geo.regions/checks/distances`) → rendering (`plots`, `interactive`, `geo.maps`). Lower layers never import higher ones at module level; the one exception is the lazy bridge of rule 2.
 2. **Computation never imports matplotlib or plotly.** It returns DataFrames, tuples or small frozen result dataclasses (e.g. `NormalityReport`). Every chart lives in `plots/` (static) or `interactive/` (plotly) and consumes those results. A test is written once in `stats/` and reused by any chart.
+   - **Lazy bridge (pandas `.plot` pattern):** a computation class may offer drawing methods (`OLSDiagnostics.report(plot=True)`, `PCADiagnostics.scree`) that import `misato.plots` / `misato.interactive` *inside* the method and delegate to the chart there. Never at module level: importing computation must not load rendering (and `plots.diagnostics` imports `diagnostics.pca`, so a top-level import would be a cycle). `tests/test_architecture.py` enforces both.
 3. **Settings have exclusive files:**
    - Hex colours go **only** in `config/palettes.py` (including text, ink and grid colours).
    - Font sizes, spacing and which palette colour plays which role go only in `config/theme.py`, which references `palettes`.
@@ -54,7 +55,7 @@ These rules are why the layout looks the way it does. Keep them when adding code
 6. **Calling contract:**
    - Plots: `func(df, x, hue=None, *, title=None, palette=None, ax=None, figsize=None) -> Axes`
    - Stats: `func(df, target, features=None, *, alpha=None) -> DataFrame | Result`
-   - Multi-output charts return an array of Axes or the `Figure`; plotly / folium charts return their figure or map. Nothing calls `show()`, `print()` or `display()`.
+   - Multi-output charts return an array of Axes or the `Figure`; plotly / folium charts return their figure or map. Nothing calls `show()`, `print()` or `display()`; reports that draw store their Axes / figures on the result.
    - A `None` default means "read from config".
 7. **Shared logic goes in `_core/`.** Column validation, variable-kind resolution, frequency tables (`tables.shares`), transforms, subsampling and formatting each live there once. Chart plumbing shared by renderers (palette resolution, axes creation, bar drawing, axis styling) lives in `plots/_base.py`. Before writing a helper in a public module, check `_core/`.
 8. **Optional dependencies:**

@@ -18,6 +18,7 @@ from matplotlib.figure import Figure
 from misato._core.formatting import unit_label
 from misato._core.i18n import t
 from misato.config import palettes
+from misato.config.defaults import SCREE_THRESHOLD
 from misato.config.theme import THEME
 from misato.diagnostics import pca
 from misato.plots._base import axes_or_new, colors, diverging_cmap
@@ -48,11 +49,8 @@ def residual_qq(model: Any, *, ax: Axes | None = None) -> Axes:
     -------
     Axes
     """
-    if ax is None:
-        figure = sm.qqplot(model.resid, line="45", fit=True)
-        ax = figure.axes[0]
-    else:
-        sm.qqplot(model.resid, line="45", fit=True, ax=ax)
+    figure = sm.qqplot(model.resid, line="45", fit=True, ax=ax)
+    ax = figure.axes[0] if ax is None else ax
     ax.set_title(t("regression.qq_title"))
     return ax
 
@@ -111,18 +109,20 @@ def scree(
     model: Any,
     labels: Sequence[str] | None = None,
     *,
-    threshold: float = 80,
+    threshold: float | None = None,
     figsize: tuple[float, float] | None = None,
 ) -> np.ndarray:
     """Explained and cumulative variance per component of a fitted PCA.
 
-    The cumulative panel marks ``threshold`` and 95 %. See
+    The cumulative panel marks ``threshold`` (default ``SCREE_THRESHOLD``)
+    and 95 %. See
     :func:`misato.diagnostics.pca.kaiser_count` for the Kaiser rule.
 
     Returns
     -------
     ndarray of the two Axes.
     """
+    threshold = SCREE_THRESHOLD if threshold is None else threshold
     table = pca.explained_variance(model)
     names = list(labels) if labels is not None else list(table.index)
     fig, axes = plt.subplots(1, 2, figsize=figsize or P.scree_figsize, dpi=P.dpi)

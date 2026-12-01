@@ -1,11 +1,14 @@
 """Behaviour of the OLS diagnostics, as a user would call them."""
 
+import sys
+
 import numpy as np
 import pandas as pd
 import pytest
 import statsmodels.formula.api as smf
 
 from misato import config
+from misato.config.theme import THEME
 from misato.diagnostics.regression import OLSDiagnostics
 from misato.plots import diagnostics as plots
 
@@ -139,6 +142,123 @@ def test_ols_report_chart_draws_both_residual_panels_on_one_figure() -> None:
     assert len(axes[1].lines[0].get_xdata()) == 400
 
 
+def test_report_draws_residuals_qq_and_influence_charts() -> None:
+    data = outlier_data()
+    report = OLSDiagnostics(smf.ols("y ~ x", data=data).fit()).report(data)
+    assert report.residuals_ax is not None and report.qq_ax is not None
+    assert report.residuals_ax.get_title() == "Residuales frente a valores ajustados"
+    assert len(report.residuals_ax.collections[0].get_offsets()) == 100
+    assert report.qq_ax.get_title() == "Gráfico Q-Q de los residuales"
+    assert len(report.qq_ax.lines) == 2  # sample quantiles and the 45° line
+    assert len(report.qq_ax.lines[0].get_xdata()) == 100
+    assert report.qq_ax.figure is report.residuals_ax.figure
+    assert report.influence_figure is not None
+    assert len(report.influence_figure.data) >= 1
+
+
+def test_report_without_data_draws_no_influence_chart() -> None:
+    report = OLSDiagnostics(fit(False)).report()
+    assert report.qq_ax is not None and report.influence_figure is None
+
+
+def test_report_with_plot_false_holds_values_only() -> None:
+    data = outlier_data()
+    report = OLSDiagnostics(smf.ols("y ~ x", data=data).fit()).report(data, plot=False)
+    assert (report.residuals_ax, report.qq_ax, report.influence_figure) == (
+        None,
+        None,
+        None,
+    )
+    assert report.check is not None
+
+
+def test_report_influence_chart_needs_the_interactive_extra(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data = outlier_data()
+    diag = OLSDiagnostics(smf.ols("y ~ x", data=data).fit())
+    for name in list(sys.modules):
+        if name == "plotly" or name.startswith("plotly."):
+            monkeypatch.setitem(sys.modules, name, None)
+    monkeypatch.setitem(sys.modules, "plotly", None)
+    with pytest.raises(ImportError, match=r"misato\[interactive\]"):
+        diag.report(data)
+    assert diag.report(data, plot=False).check is not None
+
+
 def test_the_constructor_needs_a_fitted_model() -> None:
     with pytest.raises(TypeError, match="fitted"):
         OLSDiagnostics("not a model")
+
+
+# ------------------------------------------------ edges (mutation survivors)
+def with_noise_term(seed: int = 4) -> object:
+    rng = np.random.default_rng(seed)
+    x, z = rng.normal(size=200), rng.normal(size=200)
+    data = pd.DataFrame({"x": x, "z": z, "y": 1 + 2 * x + rng.normal(size=200)})
+    return smf.ols("y ~ x + z", data=data).fit()
+
+
+def test_significant_drops_terms_at_or_above_alpha() -> None:
+    diag = OLSDiagnostics(with_noise_term())
+    p_z = diag.coefficients().loc["z", "p_value"]
+    assert p_z > 0.05 and "z" not in diag.significant().index
+    assert "z" not in diag.significant(alpha=p_z).index  # alpha is a strict bound
+    assert "z" not in diag.report(alpha=p_z, plot=False).significant.index
+
+
+def test_a_p_value_equal_to_alpha_is_not_rejected() -> None:
+    diag = OLSDiagnostics(fit(True))
+    tests = diag.hypothesis_tests().set_index("test")
+    p_bp = float(tests.loc["Breusch-Pagan", "p_value"])
+    assert "no se rechaza" in diag.decisions(alpha=p_bp)[1]
+
+
+def test_decisions_state_alpha_as_a_percentage() -> None:
+    assert " al 90 %" in OLSDiagnostics(fit(False)).decisions(alpha=0.9)[0]
+
+
+@pytest.mark.parametrize("attribute", ["params", "get_influence"])
+def test_the_constructor_needs_both_model_attributes(attribute: str) -> None:
+    partial = type("Partial", (), {attribute: None})()
+    with pytest.raises(TypeError, match="fitted"):
+        OLSDiagnostics(partial)
+
+
+def test_review_flags_an_influential_high_leverage_point_with_a_small_residual() -> (
+    None
+):
+    rng = np.random.default_rng(5)
+    data = pd.DataFrame({"x": rng.normal(size=100)})
+    data["y"] = data["x"] + rng.normal(scale=0.1, size=100)
+    data.loc[0, ["x", "y"]] = [8.0, 8.15]
+    check = OLSDiagnostics(smf.ols("y ~ x", data=data).fit()).influence_table(data)
+    row = check.table.iloc[0]
+    assert abs(row["studentized_residual"]) <= 2
+    assert check.influential.iloc[0] and row["leverage"] > check.leverage_limit
+    assert check.review.iloc[0]
+
+
+def test_alpha_hc3_and_ax_are_keyword_only() -> None:
+    model = fit(False)
+    with pytest.raises(TypeError):
+        OLSDiagnostics(model).report(None, 0.1)  # type: ignore[misc]
+    with pytest.raises(TypeError):
+        plots.residual_qq(model, None)  # type: ignore[misc]
+
+
+def test_ols_report_chart_size_defaults_to_the_theme() -> None:
+    model = fit(False)
+    default = plots.ols_report(model)[0].figure.get_size_inches()
+    assert tuple(default) == THEME.ols_report_figsize
+    custom = plots.ols_report(model, figsize=(6.0, 3.0))[0].figure.get_size_inches()
+    assert tuple(custom) == (6.0, 3.0)
+
+
+def test_qq_plot_compares_standardised_residuals() -> None:
+    rng = np.random.default_rng(0)
+    x = rng.uniform(0, 10, 400)
+    data = pd.DataFrame({"x": x, "y": x + rng.normal(scale=5, size=400)})
+    model = smf.ols("y ~ x", data=data).fit()
+    for ax in (plots.residual_qq(model), plots.ols_report(model)[1]):
+        assert abs(np.std(ax.lines[0].get_ydata()) - 1) < 0.05

@@ -37,6 +37,8 @@ def test_version_and_options_are_top_level() -> None:
         ("diagnostics", "vif"),
         ("diagnostics", "OLSDiagnostics"),
         ("diagnostics", "OLSReport"),
+        ("diagnostics", "PCADiagnostics"),
+        ("diagnostics", "PCAReport"),
         ("geo", "count_outside"),
         ("geo", "create_map"),
         ("interactive", "discrete_joint"),

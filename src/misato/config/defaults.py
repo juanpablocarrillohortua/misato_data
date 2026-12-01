@@ -69,7 +69,7 @@ MAX_POSTHOC_CELLS: Final = 6
 
 # --- Multicollinearity --------------------------------------------------
 #: Usual rule of thumb: a VIF above this flags a predictor.
-VIF_HIGH: Final = 10.0
+VIF_HIGH: Final = 5.0
 #: Classic condition-index threshold for near collinearity.
 CONDITION_HIGH: Final = 30.0
 
@@ -80,6 +80,10 @@ STUDENTIZED_LIMIT: Final = 2.0
 LEVERAGE_FACTOR: Final = 2.0
 #: Cook's distance above COOK_FACTOR / n marks an influential point.
 COOK_FACTOR: Final = 4.0
+
+# --- PCA ----------------------------------------------------------------
+#: Cumulative explained variance (%) the scree chart marks as enough.
+SCREE_THRESHOLD: Final = 80
 
 # --- Cross-validated evaluation ---------------------------------------
 #: Outer (and inner, with a grid) stratified group folds.

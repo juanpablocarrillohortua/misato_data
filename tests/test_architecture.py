@@ -45,6 +45,35 @@ def test_computation_never_imports_a_plotting_library(path: Path) -> None:
     assert not offending
 
 
+RENDERING = ("misato.plots", "misato.interactive", "misato.geo.maps")
+
+
+def module_level_imports(path: Path) -> set[str]:
+    names: set[str] = set()
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module)
+    return names
+
+
+@pytest.mark.parametrize(
+    "path", COMPUTATION, ids=lambda p: p.relative_to(SRC).as_posix()
+)
+def test_computation_reaches_rendering_only_lazily(path: Path) -> None:
+    offending = {m for m in module_level_imports(path) if m.startswith(RENDERING)}
+    assert not offending
+
+
+def test_importing_diagnostics_leaves_rendering_unloaded() -> None:
+    code = "import sys, misato.diagnostics; print('misato.plots' in sys.modules)"
+    out = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    )
+    assert out.stdout.strip() == "False"
+
+
 LAYERS = {
     "config": set(),
     "_core": {"config"},
