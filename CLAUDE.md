@@ -41,7 +41,7 @@ These rules are why the layout looks the way it does. Keep them when adding code
 8. **Optional dependencies:**
    - The extras are `interactive` (plotly), `geo` (folium, IPython) and `ml` (scikit-learn).
    - Import them lazily through `_core/optional.py` so a missing extra raises an install hint.
-   - Only `cache.py` uses joblib, and joblib is a core dependency.
+   - Only `cache.py` uses joblib, and joblib is a core dependency. missingno is also a core dependency, used only by `plots/missing.py`.
 
 ## Porting from the reference folder
 
