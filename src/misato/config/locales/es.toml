@@ -1,0 +1,5 @@
+# misato user-facing text — locale: es (Spanish) — default
+#
+# Every sentence, axis label, title and verdict drawn on a figure lives here,
+# keyed by section and phrase id. Code never embeds user-facing text.
+# Missing keys fall back to en.toml.
