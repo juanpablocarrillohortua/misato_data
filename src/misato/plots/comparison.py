@@ -5,8 +5,8 @@ Layer: rendering.
 
 from __future__ import annotations
 
-from collections.abc import Hashable
-from typing import Literal
+from collections.abc import Callable, Hashable
+from typing import Any, Literal
 
 import pandas as pd
 import seaborn as sns
@@ -79,30 +79,52 @@ def boxplot(
                 ax=ax,
             )
 
+    _style(
+        ax,
+        title or t("common.distribution_by", what=pretty(x), by=pretty(by)),
+        (horizontal_var, vertical_var),
+        vertical,
+        rot,
+    )
+    if fig is not None:
+        fig.tight_layout()
+    return ax
+
+
+def _style(
+    ax: Axes,
+    title: str,
+    axis_vars: tuple[Hashable, Hashable],
+    vertical: bool,
+    rot: float,
+) -> None:
+    """Title, bold axis labels, a grid along the value axis, rotated categories."""
+    th = THEME
     sns.despine(ax=ax, top=True, right=True, left=False, bottom=False)
     ax.set_title(
-        title or t("common.distribution_by", what=pretty(x), by=pretty(by)),
+        title,
         fontsize=th.box_title_size,
         fontweight="bold",
         pad=th.title_pad,
         loc="left",
         color=th.ink,
     )
-    labelled = ((ax.set_xlabel, horizontal_var), (ax.set_ylabel, vertical_var))
-    for set_label, var in labelled:
-        set_label(
-            pretty(var),
-            fontsize=th.box_label_size,
-            fontweight="bold",
-            color=th.text,
-            labelpad=th.box_label_pad,
-        )
+    _bold_label(ax.set_xlabel, axis_vars[0])
+    _bold_label(ax.set_ylabel, axis_vars[1])
     value_axis = ax.yaxis if vertical else ax.xaxis
     value_axis.grid(True, linestyle="--", alpha=th.grid_alpha, color=th.grid)
     if rot:
         for tick in ax.get_xticklabels():
             tick.set(rotation=rot, ha="right", rotation_mode="anchor")
     ax.set_axisbelow(True)
-    if fig is not None:
-        fig.tight_layout()
-    return ax
+
+
+def _bold_label(set_label: Callable[..., Any], var: Hashable) -> None:
+    th = THEME
+    set_label(
+        pretty(var),
+        fontsize=th.box_label_size,
+        fontweight="bold",
+        color=th.text,
+        labelpad=th.box_label_pad,
+    )

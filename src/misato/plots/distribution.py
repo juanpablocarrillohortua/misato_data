@@ -81,8 +81,19 @@ def hist(
     require_columns(df, hue)
     require_choice("norm", norm, _NORM_ALONG)
     return _grouped(
-        df, x, hue, edges, pct, norm, labels, title, hue_order,
-        palette, ax, figsize, rot,
+        df,
+        x,
+        hue,
+        edges,
+        pct,
+        norm,
+        labels,
+        title,
+        hue_order,
+        palette,
+        ax,
+        figsize,
+        rot,
     )
 
 
@@ -135,7 +146,8 @@ def _grouped(
     valid = pd.DataFrame({"x": numbers, "hue": df[hue]})
     valid = valid[np.isfinite(numbers.to_numpy(dtype=float))]
     levels = (
-        list(hue_order) if hue_order is not None
+        list(hue_order)
+        if hue_order is not None
         else list(valid["hue"].value_counts().index)
     )
     counts = pd.DataFrame(
@@ -163,13 +175,20 @@ def _grouped(
             align="center",
         )
         bar_labels(
-            ax, container, counts[i].to_numpy(), pcts[i].to_numpy(), labels,
+            ax,
+            container,
+            counts[i].to_numpy(),
+            pcts[i].to_numpy(),
+            labels,
             fontsize=THEME.small_annotation_size,
         )
     _style(
         ax,
         title or t("common.distribution_by", what=pretty(x), by=pretty(hue)),
-        x, pct, rot, labels,
+        x,
+        pct,
+        rot,
+        labels,
     )
     hue_legend(ax, pretty(hue))
     if fig is not None:
@@ -274,12 +293,18 @@ def normality_report(
     Figure
     """
     report = analyze(
-        df, x, log_scale=log_scale, log_transformation=log_transformation,
-        neg_strategy=neg_strategy, test=test, alpha=alpha,
+        df,
+        x,
+        log_scale=log_scale,
+        log_transformation=log_transformation,
+        neg_strategy=neg_strategy,
+        test=test,
+        alpha=alpha,
     )
     fig, _ = plt.subplots(1, 3, figsize=figsize or THEME.normality.figsize)
     _normality.draw(
-        fig, report,
+        fig,
+        report,
         color=color or palettes.CATEGORICAL[0],
         kde=kde,
         max_qq_points=max_qq_points,

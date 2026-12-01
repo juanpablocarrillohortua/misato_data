@@ -25,25 +25,16 @@ from statsmodels.stats.outliers_influence import variance_inflation_factor
 from statsmodels.tools.sm_exceptions import SingularMatrixWarning
 
 from misato._core.i18n import t
-from misato._core.validation import require_columns
+from misato._core.validation import column_list, require_columns
 from misato.config.defaults import CONDITION_HIGH, VIF_HIGH
 
 
 def _numeric_features(
     df: pd.DataFrame, target: Hashable, features: Iterable[Hashable] | None
 ) -> list[Hashable]:
-    require_columns(df, target)
-    candidates: list[Hashable]
-    if features is None:
-        candidates = [c for c in df.columns if c != target]
-    elif isinstance(features, str):
-        candidates = [features]
-    else:
-        candidates = list(features)
-    if features is not None:
-        require_columns(df, *candidates)
-        candidates = [c for c in candidates if c != target]
-    columns: list[Hashable] = [c for c in candidates if is_numeric_dtype(df[c])]
+    candidates = list(df.columns) if features is None else column_list(features)
+    require_columns(df, target, *candidates)
+    columns = [c for c in candidates if c != target and is_numeric_dtype(df[c])]
     if len(columns) < 2:
         raise ValueError(
             f"at least two numeric columns besides {target!r} are needed; "

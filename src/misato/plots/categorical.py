@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Hashable, Sequence
 from math import ceil
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -95,8 +95,20 @@ def bars(
     require_columns(df, x, hue)
     require_choice("norm", norm, _NORM_ALONG)
     return _grouped(
-        df, x, hue, pct, norm, labels, title, order, hue_order,
-        palette, ax, figsize, rot, top,
+        df,
+        x,
+        hue,
+        pct,
+        norm,
+        labels,
+        title,
+        order,
+        hue_order,
+        palette,
+        ax,
+        figsize,
+        rot,
+        top,
     )
 
 
@@ -133,7 +145,11 @@ def _single(
         width=THEME.bar_width,
     )
     bar_labels(
-        ax, container, counts.to_numpy(), pcts.to_numpy(), labels,
+        ax,
+        container,
+        counts.to_numpy(),
+        pcts.to_numpy(),
+        labels,
         fontsize=THEME.annotation_size,
     )
     style_axes(
@@ -160,11 +176,13 @@ def _ordered_table(
     """Crosstab with rows and columns ordered (largest first by default)."""
     table = pd.crosstab(rows, columns)
     row_order = (
-        list(order) if order is not None
+        list(order)
+        if order is not None
         else list(table.sum(axis=1).sort_values(ascending=False).index)
     )
     col_order = (
-        list(column_order) if column_order is not None
+        list(column_order)
+        if column_order is not None
         else list(table.sum(axis=0).sort_values(ascending=False).index)
     )
     if top:
@@ -208,7 +226,11 @@ def _grouped(
             label=str(level),
         )
         bar_labels(
-            ax, container, table[level].to_numpy(), pcts[level].to_numpy(), labels,
+            ax,
+            container,
+            table[level].to_numpy(),
+            pcts[level].to_numpy(),
+            labels,
             fontsize=THEME.small_annotation_size,
         )
     ax.set_xticks(positions, [str(i) for i in table.index])
@@ -261,54 +283,17 @@ def segmented_bars(
     require_choice("labels", labels, LABELS)
     require_choice("norm", norm, _SEGMENT_ALONG)
     require_columns(df, x, segment)
-    if x == segment:
-        raise ValueError(f"{x!r} cannot be both the bars and the segment")
-
-    data = df[[x, segment]].reset_index(drop=True)
-    data = data.dropna() if dropna else data.fillna(t("common.missing"))
-    if data.empty:
-        raise ValueError(f"no rows left with both {x!r} and {segment!r} present")
-
-    table = _ordered_table(data[x], data[segment], order, segment_order, top)
-    levels = list(table.columns)
-    if len(levels) > MAX_PANELS:
-        raise ValueError(
-            f"{segment!r} has {len(levels)} levels, more than the {MAX_PANELS} "
-            "panels allowed; choose some with segment_order or group the variable"
-        )
+    table = _segment_table(df, x, segment, order, segment_order, top, dropna)
     pcts = shares(table, _SEGMENT_ALONG[norm]).fillna(0.0)
-    heights = pcts if pct else table
-
-    panels, fig = _panel_grid(len(levels), axes, ncols, figsize, sharey)
-    per_row = min(ncols, len(levels)) if fig is not None else len(panels)
-    cats = list(table.index)
-    bar_colors = colors(len(cats), palette)
-    for i, level in enumerate(levels):
-        ax = panels[i]
-        container = bar_row(
-            ax, heights[level].to_numpy(), [str(c) for c in cats], bar_colors,
-            width=THEME.bar_width,
-        )
-        bar_labels(
-            ax, container, table[level].to_numpy(), pcts[level].to_numpy(), labels,
-            fontsize=THEME.small_annotation_size,
-        )
-        style_axes(
-            ax,
-            title=t(
-                "categorical.panel_title",
-                segment=pretty(segment), level=level, n=int(table[level].sum()),
-            ),
-            xlabel=pretty(x) if i >= len(levels) - per_row else "",
-            ylabel=_ylabel(pct) if i % per_row == 0 else "",
-            pct=pct,
-            rot=rot,
-            headroom=_headroom(labels),
-            panel=True,
-        )
-    for ax in panels[len(levels):]:
+    n = len(table.columns)
+    panels, fig = _panel_grid(n, axes, ncols, figsize, sharey)
+    per_row = min(ncols, n) if fig is not None else len(panels)
+    style = _PanelStyle(x, segment, pct, labels, rot, per_row, n)
+    bar_colors = colors(len(table.index), palette)
+    for i, level in enumerate(table.columns):
+        _segment_panel(panels[i], i, level, table, pcts, bar_colors, style)
+    for ax in panels[n:]:
         ax.set_visible(False)
-
     if fig is not None:
         fig.suptitle(
             title or t("common.distribution_by", what=pretty(x), by=pretty(segment)),
@@ -319,7 +304,87 @@ def segmented_bars(
             color=THEME.ink,
         )
         fig.tight_layout()
-    return panels[: len(levels)]
+    return panels[:n]
+
+
+def _segment_table(
+    df: pd.DataFrame,
+    x: Hashable,
+    segment: Hashable,
+    order: Sequence[Any] | None,
+    segment_order: Sequence[Any] | None,
+    top: int | None,
+    dropna: bool,
+) -> pd.DataFrame:
+    """Counts of ``x`` (rows) per ``segment`` level (columns), checked for size."""
+    if x == segment:
+        raise ValueError(f"{x!r} cannot be both the bars and the segment")
+    data = df[[x, segment]].reset_index(drop=True)
+    data = data.dropna() if dropna else data.fillna(t("common.missing"))
+    if data.empty:
+        raise ValueError(f"no rows left with both {x!r} and {segment!r} present")
+    table = _ordered_table(data[x], data[segment], order, segment_order, top)
+    if len(table.columns) > MAX_PANELS:
+        raise ValueError(
+            f"{segment!r} has {len(table.columns)} levels, more than the "
+            f"{MAX_PANELS} panels allowed; choose some with segment_order or "
+            "group the variable"
+        )
+    return table
+
+
+class _PanelStyle(NamedTuple):
+    x: Hashable
+    segment: Hashable
+    pct: bool
+    labels: Labels
+    rot: float
+    per_row: int
+    n_panels: int
+
+
+def _segment_panel(
+    ax: Axes,
+    i: int,
+    level: Any,
+    table: pd.DataFrame,
+    pcts: pd.DataFrame,
+    bar_colors: Sequence[Any],
+    style: _PanelStyle,
+) -> None:
+    """One panel: the bars of one segment level, labelled only on the outer edge."""
+    heights = pcts if style.pct else table
+    container = bar_row(
+        ax,
+        heights[level].to_numpy(),
+        [str(c) for c in table.index],
+        bar_colors,
+        width=THEME.bar_width,
+    )
+    bar_labels(
+        ax,
+        container,
+        table[level].to_numpy(),
+        pcts[level].to_numpy(),
+        style.labels,
+        fontsize=THEME.small_annotation_size,
+    )
+    last_row = i >= style.n_panels - style.per_row
+    style_axes(
+        ax,
+        title=t(
+            "categorical.panel_title",
+            segment=pretty(style.segment),
+            level=level,
+            n=int(table[level].sum()),
+        ),
+        xlabel=pretty(style.x) if last_row else "",
+        ylabel=_ylabel(style.pct) if i % style.per_row == 0 else "",
+        pct=style.pct,
+        rot=style.rot,
+        headroom=_headroom(style.labels),
+        panel=True,
+    )
 
 
 def _panel_grid(
@@ -335,7 +400,8 @@ def _panel_grid(
     nrows = ceil(n / ncols)
     width, height = THEME.panel_size
     fig, grid = plt.subplots(
-        nrows, ncols,
+        nrows,
+        ncols,
         figsize=figsize or (width * ncols, height * nrows),
         sharey=sharey,
         squeeze=False,

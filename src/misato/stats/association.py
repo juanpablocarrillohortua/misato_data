@@ -27,7 +27,7 @@ from scipy import stats
 
 from misato._core.i18n import t
 from misato._core.kinds import KINDS, Kind, infer_kind
-from misato._core.validation import require_columns
+from misato._core.validation import column_list, require_columns
 from misato.config.defaults import (
     ALPHA,
     COCHRAN_MAX_PCT,
@@ -51,12 +51,6 @@ def _yes_no(flag: bool) -> str:
 
 def _decision(reject: bool) -> str:
     return t("association.rejected" if reject else "association.not_rejected")
-
-
-def _features(features: Hashable | Iterable[Hashable]) -> list[Hashable]:
-    if isinstance(features, str) or not isinstance(features, Iterable):
-        return [features]
-    return list(features)
 
 
 # ------------------------------------------------------ numeric across groups
@@ -197,7 +191,7 @@ def numeric_by_category(
     DataFrame, one row per feature, sorted by p-value.
     """
     alpha = ALPHA if alpha is None else alpha
-    names = _features(features)
+    names = column_list(features)
     require_columns(df, target, *names)
     rows = []
     for feature in names:
@@ -357,7 +351,7 @@ def categorical(
     DataFrame, one row per feature, sorted by p-value.
     """
     alpha = ALPHA if alpha is None else alpha
-    names = _features(features)
+    names = column_list(features)
     require_columns(df, target, *names)
     rows = []
     for feature in names:
@@ -530,7 +524,7 @@ def against_target(
     apply to the test used are NaN.
     """
     alpha = ALPHA if alpha is None else alpha
-    names = _features(features)
+    names = column_list(features)
     forced = dict(kinds or {})
     _check_kinds(forced)
     require_columns(df, target, *names)

@@ -6,7 +6,7 @@ and trust them afterwards.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Hashable
+from collections.abc import Collection, Hashable, Iterable
 from difflib import get_close_matches
 
 import numpy as np
@@ -55,3 +55,10 @@ def numeric_values(df: pd.DataFrame, column: Hashable) -> np.ndarray:
     if values.size == 0:
         raise ValueError(f"column {column!r} has no finite values")
     return values
+
+
+def column_list(columns: Hashable | Iterable[Hashable]) -> list[Hashable]:
+    """One column name or an iterable of names, as a list of names."""
+    if isinstance(columns, str) or not isinstance(columns, Iterable):
+        return [columns]
+    return list(columns)

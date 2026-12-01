@@ -79,40 +79,64 @@ def create_map(
         zoom_start=MAP_ZOOM,
         tiles="OpenStreetMap",
     )
-    if label is None:
-        groups: dict[Any, pd.DataFrame] = {None: clean}
-        palette: dict[Any, Any] = {None: None}
-    else:
-        no_label = t("geo.no_label")
-        labels = clean[label].astype(object).fillna(no_label)
-        groups = dict(tuple(clean.groupby(labels, sort=True)))
-        palette = _palette(groups, no_label, colors)
+    groups, palette = _groups(clean, label, colors)
     for key, rows in groups.items():
-        layer = m
-        if key is not None:
-            dot = palettes.MARKER_HEX[palette[key]]
-            layer = folium.FeatureGroup(
-                name=f'<span style="color:{dot}">&#9679;</span> {html.escape(str(key))}'
-            ).add_to(m)
+        layer = _layer(m, key, palette[key])
         target = cluster_class().add_to(layer) if cluster else layer
-        names = rows[name].tolist() if name is not None else [None] * len(rows)
-        for point_lat, point_lon, point_name in zip(
-            rows[lat].tolist(), rows[lon].tolist(), names, strict=True
-        ):
-            popup = f"Lat: {point_lat}, Lon: {point_lon}"
-            tooltip = None
-            if name is not None:
-                tooltip = html.escape(str(point_name))
-                popup = f"<b>{tooltip}</b><br>{popup}"
-            folium.Marker(
-                location=[point_lat, point_lon],
-                popup=popup,
-                tooltip=tooltip,
-                icon=None if palette[key] is None else folium.Icon(color=palette[key]),
-            ).add_to(target)
+        _add_markers(target, rows, lat, lon, name, palette[key])
     if label is not None:
         folium.LayerControl(collapsed=False).add_to(m)
     return m
+
+
+def _groups(
+    clean: pd.DataFrame, label: Hashable | None, colors: Mapping[Any, str] | None
+) -> tuple[dict[Any, pd.DataFrame], dict[Any, Any]]:
+    """Rows per label (one group keyed ``None`` without a label) and their colour."""
+    if label is None:
+        return {None: clean}, {None: None}
+    no_label = t("geo.no_label")
+    labels = clean[label].astype(object).fillna(no_label)
+    groups = dict(tuple(clean.groupby(labels, sort=True)))
+    return groups, _palette(groups, no_label, colors)
+
+
+def _layer(m: Any, key: Any, color: str | None) -> Any:
+    """The map itself, or a toggleable layer named with its colour dot and label."""
+    if key is None:
+        return m
+    folium = require("folium")
+    dot = palettes.MARKER_HEX[str(color)]
+    return folium.FeatureGroup(
+        name=f'<span style="color:{dot}">&#9679;</span> {html.escape(str(key))}'
+    ).add_to(m)
+
+
+def _add_markers(
+    target: Any,
+    rows: pd.DataFrame,
+    lat: Hashable,
+    lon: Hashable,
+    name: Hashable | None,
+    color: str | None,
+) -> None:
+    """One marker per row; ``name`` becomes the tooltip and the popup heading."""
+    folium = require("folium")
+    names = rows[name].tolist() if name is not None else [None] * len(rows)
+    for point_lat, point_lon, point_name in zip(
+        rows[lat].tolist(), rows[lon].tolist(), names, strict=True
+    ):
+        popup = f"Lat: {point_lat}, Lon: {point_lon}"
+        tooltip = None
+        if name is not None:
+            tooltip = html.escape(str(point_name))
+            popup = f"<b>{tooltip}</b><br>{popup}"
+        folium.Marker(
+            location=[point_lat, point_lon],
+            popup=popup,
+            tooltip=tooltip,
+            icon=None if color is None else folium.Icon(color=color),
+        ).add_to(target)
 
 
 def show_map(m: Any, height: int = 500, inline: bool = False) -> Any:

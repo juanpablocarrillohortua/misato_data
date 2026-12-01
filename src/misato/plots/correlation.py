@@ -64,14 +64,11 @@ def corr_matrix(
     -------
     Axes
     """
-    m = correlation.matrix(df, cols, method)
-    n = m.shape[1]
-    if method != "cov":
-        m = m.iloc[1:, :-1]  # without the diagonal
-    mask = np.triu(np.ones(m.shape, dtype=bool), k=1)
-    labels = np.where(mask, "", m.map(lambda v: _cell_text(v, decimals)).to_numpy())
+    m, mask, labels, limit = _triangle(
+        correlation.matrix(df, cols, method), method, decimals
+    )
+    n = len(m.columns) + (method != "cov")  # numeric columns before the cut
     ax, fig = axes_or_new(ax, figsize or (max(6, 0.7 * n + 3), max(5, 0.6 * n + 2)))
-    limit = 1 if method != "cov" else np.abs(m.to_numpy()[~mask]).max()
     sns.heatmap(
         m,
         mask=mask,
@@ -91,9 +88,36 @@ def corr_matrix(
         },
         ax=ax,
     )
-    ax.set_title(
+    _style_matrix(
+        ax,
         title
         or t("correlation.cov_title" if method == "cov" else f"correlation.{method}"),
+    )
+    if fig is not None:
+        fig.tight_layout()
+    _fit_annotations(ax, m.shape[1], labels)
+    return ax
+
+
+def _triangle(
+    m: pd.DataFrame, method: Method, decimals: int
+) -> tuple[pd.DataFrame, np.ndarray, np.ndarray, float]:
+    """Lower triangle to draw, its mask, the cell texts and the colour limit.
+
+    Correlations drop the diagonal (the first row and last column end up
+    empty); covariances keep it and scale the colours to their largest value.
+    """
+    if method != "cov":
+        m = m.iloc[1:, :-1]
+    mask = np.triu(np.ones(m.shape, dtype=bool), k=1)
+    labels = np.where(mask, "", m.map(lambda v: _cell_text(v, decimals)).to_numpy())
+    limit = 1.0 if method != "cov" else float(np.abs(m.to_numpy()[~mask]).max())
+    return m, mask, labels, limit
+
+
+def _style_matrix(ax: Axes, title: str) -> None:
+    ax.set_title(
+        title,
         loc="left",
         pad=THEME.title_pad,
         fontsize=THEME.title_size,
@@ -106,10 +130,6 @@ def corr_matrix(
         tick.set(rotation=45, ha="right", rotation_mode="anchor")
     for tick in ax.get_yticklabels():
         tick.set(rotation=0)
-    if fig is not None:
-        fig.tight_layout()
-    _fit_annotations(ax, m.shape[1], labels)
-    return ax
 
 
 def target_correlation(

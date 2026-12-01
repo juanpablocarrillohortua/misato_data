@@ -45,9 +45,7 @@ def _subtitle(report: NormalityReport) -> str:
     if report.n_dropped:
         parts.append(t("normality.dropped_missing", n=report.n_dropped))
     if report.n_dropped_nonpositive:
-        parts.append(
-            t("normality.dropped_nonpositive", n=report.n_dropped_nonpositive)
-        )
+        parts.append(t("normality.dropped_nonpositive", n=report.n_dropped_nonpositive))
     if report.mode == "log_transformation":
         parts.append(t("normality.transformation", transform=report.transform))
     return " · ".join(parts)
@@ -85,8 +83,13 @@ def _hist_panel(
     ax.grid(axis="y", color=THEME.grid, linestyle="-", linewidth=1, zorder=0)
     density, edges = _density(xs, log_axis)
     ax.stairs(
-        density, edges, fill=True, facecolor=color, edgecolor="none",
-        alpha=P.fill_alpha, zorder=2,
+        density,
+        edges,
+        fill=True,
+        facecolor=color,
+        edgecolor="none",
+        alpha=P.fill_alpha,
+        zorder=2,
     )
     if kde and not report.degenerate:
         sample = xs
@@ -95,17 +98,29 @@ def _hist_panel(
                 xs, kde_max_n, replace=False
             )
         sns.kdeplot(
-            x=sample, ax=ax, log_scale=log_axis, color=THEME.ink,
-            linewidth=P.kde_width, zorder=3,
+            x=sample,
+            ax=ax,
+            log_scale=log_axis,
+            color=THEME.ink,
+            linewidth=P.kde_width,
+            zorder=3,
         )
     if log_axis:
         ax.set_xscale("log")
     ax.axvline(
-        report.median, color=THEME.ink, ls="--", lw=P.median_width, zorder=4,
+        report.median,
+        color=THEME.ink,
+        ls="--",
+        lw=P.median_width,
+        zorder=4,
         label=t("normality.median", value=report.median),
     )
     ax.axvline(
-        report.mean, color=palettes.ACCENT, ls=":", lw=P.mean_width, zorder=4,
+        report.mean,
+        color=palettes.ACCENT,
+        ls=":",
+        lw=P.mean_width,
+        zorder=4,
         label=t("normality.mean", value=report.mean),
     )
     ax.legend(frameon=False, fontsize=P.legend_size, loc="upper right")
@@ -164,21 +179,37 @@ def _box_panel(
             -P.flier_jitter, P.flier_jitter, drawn.size
         )
         ax.scatter(
-            drawn, jitter, s=P.flier_size, color=palettes.MUTED,
-            alpha=P.flier_alpha, edgecolors="none", zorder=3,
+            drawn,
+            jitter,
+            s=P.flier_size,
+            color=palettes.MUTED,
+            alpha=P.flier_alpha,
+            edgecolors="none",
+            zorder=3,
         )
     ax.scatter(
-        [report.mean], [0], marker="D", s=P.mean_marker_size,
-        color=palettes.ACCENT, zorder=5,
+        [report.mean],
+        [0],
+        marker="D",
+        s=P.mean_marker_size,
+        color=palettes.ACCENT,
+        zorder=5,
     )
     _panel_title(ax, t("normality.box_title"))
     ax.set_xlabel(_unit(report), fontsize=P.label_size, fontweight="medium")
     ax.set_yticks([])
     _note(
         ax,
-        t("normality.box_summary", iqr=report.iqr, n=outliers.size,
-          share=outliers.size / n),
-        (0.02, 0.04), "left", palettes.NOTE_EDGE, linespacing=1.5,
+        t(
+            "normality.box_summary",
+            iqr=report.iqr,
+            n=outliers.size,
+            share=outliers.size / n,
+        ),
+        (0.02, 0.04),
+        "left",
+        palettes.NOTE_EDGE,
+        linespacing=1.5,
     )
 
 
@@ -188,12 +219,18 @@ def _qq_panel(ax: Axes, report: NormalityReport, color: str, max_points: int) ->
     # Quantile subsampling keeps the exact shape of the tails.
     index = (
         np.unique(np.linspace(0, n - 1, max_points).astype(np.int64))
-        if n > max_points else np.arange(n)
+        if n > max_points
+        else np.arange(n)
     )
     theoretical = stats.norm.ppf((index + 0.5) / n)  # Hazen plotting positions
     ax.scatter(
-        theoretical, xs[index], s=P.qq_point_size, color=color,
-        alpha=P.qq_alpha, edgecolors="none", zorder=2,
+        theoretical,
+        xs[index],
+        s=P.qq_point_size,
+        color=color,
+        alpha=P.qq_alpha,
+        edgecolors="none",
+        zorder=2,
     )
     if log_axis:
         ax.set_yscale("log")
@@ -210,19 +247,22 @@ def _qq_panel(ax: Axes, report: NormalityReport, color: str, max_points: int) ->
             ref_y = report.q1 + report.iqr / (tq3 - tq1) * (ref_x - tq1)
             label = t("normality.reference")
         ax.plot(
-            ref_x, ref_y, color=palettes.ACCENT, linewidth=P.reference_width,
-            zorder=3, label=label,
+            ref_x,
+            ref_y,
+            color=palettes.ACCENT,
+            linewidth=P.reference_width,
+            zorder=3,
+            label=label,
         )
         ax.legend(frameon=False, fontsize=P.legend_size, loc="upper left")
-    _panel_title(
-        ax, t("normality.qq_title_log" if log_axis else "normality.qq_title")
-    )
+    _panel_title(ax, t("normality.qq_title_log" if log_axis else "normality.qq_title"))
     ax.set_xlabel(
         t("normality.theoretical"), fontsize=P.label_size, fontweight="medium"
     )
     ax.set_ylabel(
         t("normality.observed", unit=_unit(report)),
-        fontsize=P.label_size, fontweight="medium",
+        fontsize=P.label_size,
+        fontweight="medium",
     )
 
 
@@ -254,7 +294,8 @@ def _verdict(ax: Axes, report: NormalityReport, color: str) -> None:
     else:
         hypothesis = (
             t("normality.h0_transform", transform=report.transform)
-            if report.mode == "log_transformation" else t("normality.h0_data")
+            if report.mode == "log_transformation"
+            else t("normality.h0_data")
         )
         blocks = [test_block(report.test, hypothesis, report.alpha)]
         if report.raw_test is not None:
@@ -264,11 +305,18 @@ def _verdict(ax: Axes, report: NormalityReport, color: str) -> None:
             blocks.append(t("normality.caveat"))
     verdict = report.test.is_normal
     edge = (
-        palettes.MUTED if verdict is None
-        else (color if verdict else palettes.ACCENT)
+        palettes.MUTED if verdict is None else (color if verdict else palettes.ACCENT)
     )
-    _note(ax, "\n\n".join(blocks), (0.97, 0.05), "right", edge,
-          linespacing=1.25, size=P.note_size, edge_width=P.note_edge_width)
+    _note(
+        ax,
+        "\n\n".join(blocks),
+        (0.97, 0.05),
+        "right",
+        edge,
+        linespacing=1.25,
+        size=P.note_size,
+        edge_width=P.note_edge_width,
+    )
 
 
 def _note(
@@ -283,10 +331,20 @@ def _note(
     edge_width: float = 1.0,
 ) -> None:
     ax.text(
-        *at, text, transform=ax.transAxes, fontsize=size, va="bottom", ha=ha,
-        color=palettes.HEADING, linespacing=linespacing,
-        bbox={"boxstyle": "round,pad=0.5", "facecolor": palettes.NOTE_FILL,
-              "edgecolor": edge, "linewidth": edge_width},
+        *at,
+        text,
+        transform=ax.transAxes,
+        fontsize=size,
+        va="bottom",
+        ha=ha,
+        color=palettes.HEADING,
+        linespacing=linespacing,
+        bbox={
+            "boxstyle": "round,pad=0.5",
+            "facecolor": palettes.NOTE_FILL,
+            "edgecolor": edge,
+            "linewidth": edge_width,
+        },
     )
 
 
@@ -304,11 +362,16 @@ def draw(
     """Draw the report on a figure that already holds three Axes in a row."""
     ax_hist, ax_box, ax_qq = fig.axes
     fig.text(
-        0.06, 0.955, t("normality.title", column=report.column),
-        fontsize=P.title_size, fontweight="bold", color=THEME.ink,
+        0.06,
+        0.955,
+        t("normality.title", column=report.column),
+        fontsize=P.title_size,
+        fontweight="bold",
+        color=THEME.ink,
     )
-    fig.text(0.06, 0.905, _subtitle(report), fontsize=P.subtitle_size,
-             color=palettes.SUBTLE)
+    fig.text(
+        0.06, 0.905, _subtitle(report), fontsize=P.subtitle_size, color=palettes.SUBTLE
+    )
     _hist_panel(ax_hist, report, color, kde, kde_max_n, random_state)
     _box_panel(ax_box, report, color, max_fliers, random_state)
     _qq_panel(ax_qq, report, color, max_qq_points)

@@ -13,7 +13,7 @@ from __future__ import annotations
 import warnings
 from collections.abc import Callable, Hashable
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -201,6 +201,50 @@ def _positive_for_log_axis(
     return positive, dropped
 
 
+class _Prepared(NamedTuple):
+    values: np.ndarray
+    transform: str
+    raw: np.ndarray | None  # untransformed values, tested too under a log transform
+    n_nonpositive: int
+
+
+def _prepare(
+    values: np.ndarray, column: Hashable, mode: Mode, strategy: NegStrategy
+) -> _Prepared:
+    """The sample to analyse under ``mode``, and what was done to get it."""
+    if mode == "log_scale":
+        positive, dropped = _positive_for_log_axis(values, column, strategy)
+        return _Prepared(positive, t("normality.identity"), None, dropped)
+    if mode == "identity":
+        return _Prepared(values, t("normality.identity"), None, 0)
+    result = log_transform(values, strategy)
+    finite = result.data[np.isfinite(result.data)]
+    if finite.size < MIN_N:
+        raise ValueError(
+            f"{column!r} has only {finite.size} finite values after "
+            f"{result.label!r} (minimum {MIN_N})"
+        )
+    return _Prepared(finite, result.label, values, result.n_dropped)
+
+
+def _shape_and_tests(
+    xs: np.ndarray, std: float, raw: np.ndarray | None, test: str, alpha: float
+) -> tuple[float, float, TestResult, TestResult | None]:
+    """Skew, kurtosis and the test(s); a sample without variance gets no verdict."""
+    if not np.isfinite(std) or std <= 0:
+        no_variance = TestResult(
+            t("normality.no_variance"), np.nan, np.nan, xs.size, None
+        )
+        return np.nan, np.nan, no_variance, None
+    raw_test = run_test(raw, test, alpha=alpha) if raw is not None else None
+    return (
+        float(stats.skew(xs, bias=False)),
+        float(stats.kurtosis(xs, bias=False)),
+        run_test(xs, test, alpha=alpha),
+        raw_test,
+    )
+
+
 def analyze(
     df: pd.DataFrame,
     x: Hashable,
@@ -227,33 +271,14 @@ def analyze(
     alpha = ALPHA if alpha is None else alpha
 
     values, n_dropped = _finite(df, x)
-    transform, raw, n_nonpositive = t("normality.identity"), None, 0
-    if mode == "log_transformation":
-        raw = values
-        result = log_transform(values, neg_strategy)
-        transform, n_nonpositive = result.label, result.n_dropped
-        values = result.data[np.isfinite(result.data)]
-        if values.size < MIN_N:
-            raise ValueError(
-                f"{x!r} has only {values.size} finite values after "
-                f"{transform!r} (minimum {MIN_N})"
-            )
-    elif mode == "log_scale":
-        values, n_nonpositive = _positive_for_log_axis(values, x, neg_strategy)
-
-    xs = np.sort(values)
+    prepared = _prepare(values, x, mode, neg_strategy)
+    xs = np.sort(prepared.values)
     q1, median, q3 = np.percentile(xs, [25, 50, 75], method="linear")
     mean, std = xs.mean(), xs.std(ddof=1)
-    degenerate = not np.isfinite(std) or std <= 0
-    if degenerate:
-        skew = kurtosis = np.nan
-        main = TestResult(t("normality.no_variance"), np.nan, np.nan, xs.size, None)
-        raw_test = None
-    else:
-        skew = float(stats.skew(xs, bias=False))
-        kurtosis = float(stats.kurtosis(xs, bias=False))
-        main = run_test(xs, test, alpha=alpha)
-        raw_test = run_test(raw, test, alpha=alpha) if raw is not None else None
+    skew, kurtosis, main, raw_test = _shape_and_tests(
+        xs, std, prepared.raw, test, alpha
+    )
+    transform, n_nonpositive = prepared.transform, prepared.n_nonpositive
     return NormalityReport(
         column=x,
         mode=mode,
