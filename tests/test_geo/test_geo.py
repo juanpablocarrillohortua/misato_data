@@ -104,3 +104,18 @@ def test_counting_no_points_reports_zero_percent_outside() -> None:
     empty = pd.Series([], dtype=float)
     summary = checks.count_outside(empty, empty, BOX)
     assert summary["total"] == 0 and summary["pct_outside"] == 0.0
+
+
+def test_show_map_embeds_the_page_as_a_data_uri(points: pd.DataFrame) -> None:
+    import base64
+
+    display = pytest.importorskip("IPython.display")  # a notebook's own IPython
+
+    m = maps.create_map(points, "lat", "lon")
+    frame = maps.show_map(m, height=300)
+    assert isinstance(frame, display.IFrame) and frame.height == 300
+    prefix = "data:text/html;charset=utf-8;base64,"
+    assert frame.src.startswith(prefix)
+    page = base64.b64decode(frame.src[len(prefix) :]).decode("utf-8")
+    assert "leaflet" in page.lower()
+    assert isinstance(maps.show_map(m, inline=True), display.HTML)

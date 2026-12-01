@@ -67,7 +67,7 @@ These rules are why the layout looks the way it does. Keep them when adding code
    - A `None` default means "read from config".
 7. **Shared logic goes in `_core/`.** Column validation, variable-kind resolution, frequency tables (`tables.shares`), transforms, subsampling and formatting each live there once. Chart plumbing shared by renderers (palette resolution, axes creation, bar drawing, axis styling) lives in `plots/_base.py`. Before writing a helper in a public module, check `_core/`.
 8. **Optional dependencies:**
-   - The extras are `interactive` (plotly), `geo` (folium, IPython) and `ml` (scikit-learn).
+   - The extras are `interactive` (plotly), `geo` (folium) and `ml` (scikit-learn). IPython is never a dependency: `show_map` uses the notebook's own, and pinning it breaks Colab (which pins `ipython==7.34.0`).
    - Import them lazily through `_core/optional.py` so a missing extra raises an install hint.
    - Only `cache.py` uses joblib, and joblib is a core dependency. missingno is also a core dependency, used only by `plots/missing.py`.
 

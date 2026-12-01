@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The `geo` extra no longer installs IPython. `ipython>=8` upgraded
+  Colab's pinned `ipython==7.34.0` and broke the runtime; `show_map` uses
+  the notebook's own IPython, and a missing one now asks for
+  `pip install "ipython"`.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

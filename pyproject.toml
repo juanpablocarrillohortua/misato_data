@@ -40,11 +40,12 @@ Changelog = "https://github.com/juanpablocarrillohortua/misato_data/blob/main/CH
 
 [project.optional-dependencies]
 interactive = ["plotly>=5.18"]
-geo = ["folium>=0.15", "ipython>=8"]
+geo = ["folium>=0.15"]
 ml = ["scikit-learn>=1.4"]
 all = ["misato[interactive,geo,ml]"]
 dev = [
     "misato[all]",
+    "ipython",  # only to test show_map; never a runtime dependency
     "pytest>=8",
     "pytest-cov>=5",
     "radon>=6",

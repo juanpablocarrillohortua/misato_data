@@ -1,6 +1,7 @@
 """Interactive maps of point data.
 
-Layer: rendering. Requires the ``geo`` extra (folium, IPython).
+Layer: rendering. Requires the ``geo`` extra (folium); :func:`show_map`
+also needs IPython, which every notebook already has.
 """
 
 from __future__ import annotations
@@ -145,6 +146,7 @@ def show_map(m: Any, height: int = 500, inline: bool = False) -> Any:
     folium's own display uses an ``<iframe srcdoc=...>`` that VS Code leaves
     blank; this passes the page as a base64 ``data:`` URI. ``inline=True``
     embeds the page without an iframe, for viewers that block ``data:``.
+    Uses the notebook's own IPython (any version); misato never installs it.
 
     Returns
     -------

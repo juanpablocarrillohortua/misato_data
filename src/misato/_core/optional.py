@@ -2,7 +2,8 @@
 
 Layer: core. A function needing an extra calls :func:`require` when it runs,
 so ``import misato`` works without the extra and a missing one fails with
-the command that installs it.
+the command that installs it. IPython is never a misato dependency: it is
+present in every notebook, and pinning it breaks hosted runtimes (Colab).
 """
 
 from __future__ import annotations
@@ -10,12 +11,12 @@ from __future__ import annotations
 import importlib
 from types import ModuleType
 
-#: The extra that provides each optional top-level module.
-EXTRAS: dict[str, str] = {
-    "sklearn": "ml",
-    "plotly": "interactive",
-    "folium": "geo",
-    "IPython": "geo",
+#: What to ``pip install`` for each optional top-level module.
+INSTALL: dict[str, str] = {
+    "sklearn": "misato[ml]",
+    "plotly": "misato[interactive]",
+    "folium": "misato[geo]",
+    "IPython": "ipython",
 }
 
 
@@ -24,8 +25,8 @@ def require(module: str) -> ModuleType:
     try:
         return importlib.import_module(module)
     except ImportError as exc:
-        extra = EXTRAS.get(module.split(".")[0], "all")
+        target = INSTALL.get(module.split(".")[0], "misato[all]")
         raise ImportError(
             f"{module!r} is needed for this function; install it with "
-            f'pip install "misato[{extra}]"'
+            f'pip install "{target}"'
         ) from exc

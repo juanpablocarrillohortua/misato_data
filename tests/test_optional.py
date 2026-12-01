@@ -45,3 +45,16 @@ def test_missing_extra_names_the_install_command(
     monkeypatch.setitem(sys.modules, hidden, None)
     with pytest.raises(ImportError, match=rf"misato\[{extra}\]"):
         call(frame)  # type: ignore[operator]
+
+
+def test_show_map_without_ipython_asks_for_ipython_not_an_extra(
+    monkeypatch: pytest.MonkeyPatch, frame: pd.DataFrame
+) -> None:
+    m = maps.create_map(frame, "lat", "lon")
+    for name in list(sys.modules):
+        if name == "IPython" or name.startswith("IPython."):
+            monkeypatch.setitem(sys.modules, name, None)
+    monkeypatch.setitem(sys.modules, "IPython", None)
+    with pytest.raises(ImportError, match=r'pip install "ipython"') as error:
+        maps.show_map(m)
+    assert "misato[" not in str(error.value)
