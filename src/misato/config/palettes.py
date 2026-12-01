@@ -30,6 +30,16 @@ MUTED: Final = "#95A5A6"
 NOTE_FILL: Final = "#F8F9F9"
 NOTE_EDGE: Final = "#DDDDDD"
 
+#: Area under a density curve.
+DENSITY_FILL: Final = "#D6EAF8"
+#: One colour per credible-interval method, so a table row and its bar match.
+INTERVALS: Final[dict[tuple[str, str], str]] = {
+    ("exact", "equal_tail"): "#2B5C8F",
+    ("exact", "hpdi"): "#2E8B57",
+    ("mcmc", "equal_tail"): "#E06D53",
+    ("mcmc", "hpdi"): "#B07AA1",
+}
+
 #: Default colours for the levels of a categorical variable, in order.
 CATEGORICAL: Final[tuple[str, ...]] = (
     "#5BA7DE",

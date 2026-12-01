@@ -45,6 +45,29 @@ class NormalityPanel:
 
 
 @dataclass(frozen=True)
+class IntervalPanel:
+    """Sizes of the credible-interval figure."""
+
+    figsize: tuple[float, float] = (11.0, 6.0)
+    height_ratios: tuple[float, float] = (2.0, 1.4)
+    title_size: float = 18.0
+    subtitle_size: float = 11.5
+    label_size: float = 10.5
+    tick_size: float = 9.5
+    value_size: float = 8.5
+    curve_points: int = 600
+    curve_width: float = 1.6
+    mean_width: float = 1.4
+    bar_width: float = 5.0
+    mean_marker_size: float = 4.0
+    value_offset: float = 0.28
+    #: Tail mass left outside the density curve.
+    tail: float = 0.001
+    margins: tuple[float, float, float, float, float] = (0.84, 0.10, 0.97, 0.10, 0.12)
+    """``subplots_adjust`` top, left, right, bottom, hspace."""
+
+
+@dataclass(frozen=True)
 class Theme:
     """Sizes and roles shared by every static chart."""
 
@@ -98,6 +121,7 @@ class Theme:
     box_figsize_horizontal: tuple[float, float] = (10.0, 7.0)
 
     normality: NormalityPanel = field(default_factory=NormalityPanel)
+    intervals: IntervalPanel = field(default_factory=IntervalPanel)
 
 
 THEME = Theme()

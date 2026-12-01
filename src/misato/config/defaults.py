@@ -37,3 +37,9 @@ NORMALITY_MAX_BINS: Final = 120
 MAX_QQ_POINTS: Final = 5_000
 MAX_FLIERS: Final = 2_000
 KDE_MAX_N: Final = 20_000
+
+# --- Credible intervals -----------------------------------------------
+#: Simulated draws used by the sampled (MCMC) interval methods.
+N_SIM: Final = 100_000
+#: Seed of the sampled interval methods.
+INTERVAL_SEED: Final = 42

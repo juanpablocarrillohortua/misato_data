@@ -73,3 +73,13 @@ golden.
 | An unknown `test` raises `ValueError` listing the registered tests (`'auto'` is still accepted) | Tests are a registry (`_core/registry.py`) |
 | A transform-label field is named `data` instead of `values` | `.values` reads as the pandas attribute |
 | The goldens compare the full panel: figures returned inside a result are fingerprinted in place | The legacy closed its figure, so the open-figure list was empty |
+
+### intervals (`cred_intervals` → `misato.stats.intervals` + `misato.plots.intervals`)
+
+| Difference | Reason |
+|---|---|
+| Functions are English: `equal_tail`, `hpdi`, `equal_tail_mcmc`, `hpdi_mcmc`; `nivel` is `level` | English identifiers |
+| The table uses `source`/`kind`/`level`/`lower`/`upper`/`width` with values `exact`/`mcmc` and `equal_tail`/`hpdi`; the figure shows the localised labels | Data is locale-independent; text is translated |
+| `credible_intervals(plot=True)` stored the figure in `df.attrs["fig"]`; now `plots.intervals.credible_intervals(dist, level)` returns the `Figure` | Computation never draws |
+| A `level` outside (0, 1) raises `ValueError` | Legacy returned NaN bounds silently |
+| The fingerprint compares figures stored in a DataFrame's `attrs` | `assert_frame_equal` ignores attrs |

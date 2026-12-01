@@ -197,6 +197,11 @@ def result_fingerprint(obj: Any) -> Any:
     module = type(obj).__module__
     if module.startswith("sklearn") and hasattr(obj, "get_params"):
         return _estimator(obj)
+    if isinstance(obj, pd.DataFrame) and obj.attrs:
+        # assert_frame_equal ignores attrs; a figure stored there must compare.
+        frame = obj.copy()
+        frame.attrs = {}
+        return {"frame": frame, "attrs": result_fingerprint(dict(obj.attrs))}
     if isinstance(obj, Figure):
         # A returned figure may already be closed (and so missing from the
         # open-figure list): fingerprint it in place.

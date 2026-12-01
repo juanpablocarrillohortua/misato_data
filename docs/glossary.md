@@ -32,3 +32,6 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `bivaraite_boxplot.plot_segmented_boxplot(df, num_col, cat_col, ...)` | `misato.plots.comparison.boxplot(df, x, by)` |
 | `triple_plot.normality_report(df, col, ...)` (numbers) | `misato.stats.normality.normality(df, x).to_dict()` |
 | `triple_plot.normality_report(df, col, ...)["fig"]` | `misato.plots.distribution.normality_report(df, x)` |
+| `cred_intervals.colas_iguales_exacto / hpdi_exacto / colas_iguales_mcmc / hpdi_mcmc` | `misato.stats.intervals.equal_tail / hpdi / equal_tail_mcmc / hpdi_mcmc` |
+| `cred_intervals.credible_intervals(dist, nivel)` | `misato.stats.intervals.credible_intervals(dist, level)` |
+| `cred_intervals.credible_intervals(..., plot=True).attrs["fig"]` | `misato.plots.intervals.credible_intervals(dist, level)` |

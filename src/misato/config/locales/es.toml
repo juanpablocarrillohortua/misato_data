@@ -49,3 +49,12 @@ rejected = "Se rechaza H0"
 decision = "α = {alpha} → {verdict}"
 constant = "Columna constante\nEl test de normalidad no es aplicable"
 caveat = "La recta evalúa lognormalidad de x.\nEl test contrasta normalidad de x."
+
+[intervals]
+title = "Intervalos de credibilidad al {level:.0%}"
+distribution = "distribución"
+density = "Densidad"
+exact = "Exacto"
+mcmc = "MCMC"
+equal_tail = "Colas Iguales"
+hpdi = "HPDI"

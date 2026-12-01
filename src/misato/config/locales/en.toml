@@ -49,3 +49,12 @@ rejected = "H0 rejected"
 decision = "α = {alpha} → {verdict}"
 constant = "Constant column\nThe normality test does not apply"
 caveat = "The line checks lognormality of x.\nThe test checks normality of x."
+
+[intervals]
+title = "Credible intervals at {level:.0%}"
+distribution = "distribution"
+density = "Density"
+exact = "Exact"
+mcmc = "MCMC"
+equal_tail = "Equal tails"
+hpdi = "HPDI"
