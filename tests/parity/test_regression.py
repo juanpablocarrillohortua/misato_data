@@ -7,7 +7,7 @@ from typing import Any
 import pandas as pd
 import pytest
 
-from misato.diagnostics.regression import OLSDiagnostics
+from misato.diagnostics.regression import InfluenceCheck, OLSDiagnostics
 from misato.interactive.influence import influence_plot
 from misato.plots import diagnostics as plots
 from tests.parity.cases import ols_model, regression
@@ -50,8 +50,7 @@ def metrics() -> tuple[pd.DataFrame, ...]:
     return tuple(frame.rename(columns=METRICS) for frame in d().influence_metrics())
 
 
-def diagnosis(diag: OLSDiagnostics) -> tuple[Any, ...]:
-    check = diag.influence_table(regression())
+def shown(check: InfluenceCheck) -> tuple[Any, ...]:
     influence_plot(check).show()
     return (
         check.table.rename(columns=DIAGNOSIS),
@@ -60,14 +59,17 @@ def diagnosis(diag: OLSDiagnostics) -> tuple[Any, ...]:
     )
 
 
+def diagnosis(diag: OLSDiagnostics) -> tuple[Any, ...]:
+    return shown(diag.influence_table(regression()))
+
+
 def full_report() -> tuple[Any, ...]:
-    """Everything the legacy report produced, from the separate new calls."""
-    diag = d()
-    diag.coefficients()
-    diag.significant()
+    """Everything the legacy report produced, from report() and its charts."""
+    report = d().report(regression())
+    assert report.check is not None
     plots.residuals_vs_fitted(ols_model())
     plots.residual_qq(ols_model())
-    return diagnosis(diag)
+    return shown(report.check)
 
 
 CALLS = {
