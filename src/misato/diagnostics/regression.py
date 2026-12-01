@@ -7,6 +7,7 @@ Layer: computation. Returns tables and values; the residual charts live in
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, NamedTuple
 
 import numpy as np
@@ -70,6 +71,70 @@ class InfluenceCheck(NamedTuple):
     influential: pd.Series
     review: pd.Series
     leverage_limit: float
+
+
+@dataclass(frozen=True)
+class OLSReport:
+    """Every diagnostic of a fitted OLS model, computed once.
+
+    Built by :meth:`OLSDiagnostics.report`. ``str(report)`` is the summary
+    text in the current locale; the residual charts are
+    :func:`misato.plots.diagnostics.ols_report` and the influence chart is
+    :func:`misato.interactive.influence.influence_plot` of ``report.check``.
+    """
+
+    alpha: float
+    hc3: bool
+    coefficients: pd.DataFrame
+    r_squared: float
+    adj_r_squared: float
+    f_statistic: float
+    f_p_value: float
+    residual_standard_error: float
+    tests: pd.DataFrame
+    influence: InfluenceMetrics
+    leverage_limit: float
+    cook_limit: float
+    check: InfluenceCheck | None
+
+    @property
+    def significant(self) -> pd.DataFrame:
+        """Terms with p-value (HC3 when ``hc3``) below ``alpha``."""
+        return _significant(self.coefficients, self.alpha, self.hc3)
+
+    def decisions(self) -> list[str]:
+        """One sentence per test stating the decision at ``alpha``."""
+        return _decision_lines(self.tests, self.alpha)
+
+    def lines(self) -> list[str]:
+        """The summary: fit, F test, RSE, decisions and influence counts."""
+        influence = self.influence
+        return [
+            t("regression.r_squared", value=self.r_squared),
+            t("regression.adj_r_squared", value=self.adj_r_squared),
+            t("regression.f_statistic", value=self.f_statistic),
+            t("regression.f_p_value", value=self.f_p_value),
+            t("regression.rse", value=self.residual_standard_error),
+            *self.decisions(),
+            t(
+                "regression.outliers_y",
+                limit=STUDENTIZED_LIMIT,
+                count=len(influence.outliers_y),
+            ),
+            t(
+                "regression.high_leverage",
+                limit=self.leverage_limit,
+                count=len(influence.high_leverage),
+            ),
+            t(
+                "regression.influential",
+                limit=self.cook_limit,
+                count=len(influence.influential),
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return "\n".join(self.lines())
 
 
 class OLSDiagnostics:
@@ -217,3 +282,35 @@ class OLSDiagnostics:
         )
         table["review"] = review
         return InfluenceCheck(table, influential, review, leverage_limit)
+
+    # ----------------------------------------------------------- report
+    def report(
+        self,
+        df: pd.DataFrame | None = None,
+        *,
+        alpha: float | None = None,
+        hc3: bool = False,
+    ) -> OLSReport:
+        """Every diagnostic at once; ``df`` (the fitted rows) adds the influence check.
+
+        ``str(result)`` is the summary text in the current locale.
+        """
+        alpha = ALPHA if alpha is None else alpha
+        r_squared, adj_r_squared = self.goodness_of_fit()
+        f_statistic, f_p_value = self.f_test()
+        leverage_limit, cook_limit = self._limits()
+        return OLSReport(
+            alpha=alpha,
+            hc3=hc3,
+            coefficients=self.coefficients(alpha=alpha, hc3=hc3),
+            r_squared=r_squared,
+            adj_r_squared=adj_r_squared,
+            f_statistic=f_statistic,
+            f_p_value=f_p_value,
+            residual_standard_error=self.residual_standard_error(),
+            tests=self.hypothesis_tests(),
+            influence=self.influence_metrics(),
+            leverage_limit=leverage_limit,
+            cook_limit=cook_limit,
+            check=None if df is None else self.influence_table(df),
+        )

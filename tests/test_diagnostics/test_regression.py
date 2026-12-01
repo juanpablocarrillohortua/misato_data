@@ -69,6 +69,64 @@ def test_residual_plots_return_labelled_axes() -> None:
     assert plots.residual_qq(model).get_title() == "Gráfico Q-Q de los residuales"
 
 
+def outlier_data() -> pd.DataFrame:
+    rng = np.random.default_rng(1)
+    data = pd.DataFrame({"x": rng.normal(size=100)})
+    data["y"] = data["x"] + rng.normal(scale=0.1, size=100)
+    data.loc[0, "y"] = 30.0
+    return data
+
+
+def test_report_holds_every_diagnostic_of_the_separate_calls() -> None:
+    model = fit(True)
+    diag = OLSDiagnostics(model)
+    report = diag.report(alpha=0.1)
+    pd.testing.assert_frame_equal(report.coefficients, diag.coefficients(alpha=0.1))
+    pd.testing.assert_frame_equal(report.significant, diag.significant(alpha=0.1))
+    pd.testing.assert_frame_equal(report.tests, diag.hypothesis_tests())
+    assert (report.r_squared, report.adj_r_squared) == diag.goodness_of_fit()
+    assert (report.f_statistic, report.f_p_value) == diag.f_test()
+    assert report.residual_standard_error == diag.residual_standard_error()
+    assert report.decisions() == diag.decisions(alpha=0.1)
+    assert report.alpha == 0.1 and report.check is None
+
+
+def test_report_significant_filters_on_the_robust_p_value_with_hc3() -> None:
+    report = OLSDiagnostics(fit(True)).report(hc3=True)
+    assert "p_value_hc3" in report.coefficients
+    expected = report.coefficients[report.coefficients["p_value_hc3"] < 0.05]
+    pd.testing.assert_frame_equal(report.significant, expected)
+
+
+def test_report_with_data_flags_and_counts_an_injected_outlier() -> None:
+    data = outlier_data()
+    report = OLSDiagnostics(smf.ols("y ~ x", data=data).fit()).report(data)
+    assert report.check is not None and report.check.review.iloc[0]
+    assert 0 in report.influence.influential.index
+    lines = report.lines()
+    assert lines[-1] == (
+        "Observaciones influyentes (Cook D > 0.040): "
+        f"{len(report.influence.influential)}"
+    )
+    assert report.leverage_limit == 2 * 2 / 100 and report.cook_limit == 4 / 100
+
+
+def test_report_is_frozen() -> None:
+    report = OLSDiagnostics(fit(False)).report()
+    with pytest.raises(AttributeError):
+        report.alpha = 0.1  # type: ignore[misc]
+
+
+def test_report_text_follows_the_locale_when_rendered() -> None:
+    report = OLSDiagnostics(fit(False)).report()
+    assert str(report).splitlines()[1].startswith("R**2 ajustado: ")
+    with config.option_context(locale="en"):
+        lines = str(report).splitlines()
+    assert lines[1].startswith("Adjusted R**2: ")
+    assert lines[5].startswith("Jarque-Bera: H0")
+    assert len(lines) == 12
+
+
 def test_the_constructor_needs_a_fitted_model() -> None:
     with pytest.raises(TypeError, match="fitted"):
         OLSDiagnostics("not a model")

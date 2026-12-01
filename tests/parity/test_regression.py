@@ -11,7 +11,7 @@ from misato.diagnostics.regression import OLSDiagnostics
 from misato.interactive.influence import influence_plot
 from misato.plots import diagnostics as plots
 from tests.parity.cases import ols_model, regression
-from tests.parity.check import assert_parity, case_names
+from tests.parity.check import assert_parity, case_names, golden
 
 UNIT = "regression"
 
@@ -95,6 +95,11 @@ NO_RESULT = {"residuals_plot", "qq_plot"}
 
 def test_every_case_is_covered() -> None:
     assert set(CALLS) == case_names(UNIT)
+
+
+def test_report_text_is_the_legacy_printout() -> None:
+    report = OLSDiagnostics(ols_model()).report(regression())
+    assert str(report) + "\n" == golden(UNIT, "full_report")["stdout"]
 
 
 @pytest.mark.parametrize("name", sorted(CALLS))
