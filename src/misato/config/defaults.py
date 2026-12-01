@@ -88,3 +88,7 @@ CV_FOLDS: Final = 5
 CV_SEED: Final = 42
 #: Bootstrap replicates of the confidence intervals.
 N_BOOT: Final = 1_000
+
+# --- Joint and conditional densities -----------------------------------
+#: Range of the given variable sliced by a conditional density.
+CONDITIONAL_QUANTILES: Final = (0.02, 0.98)

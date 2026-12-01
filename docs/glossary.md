@@ -61,3 +61,6 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `.evaluar_cv / .resumen_metricas / .frecuencia_variables / .coeficientes / .pseudo_r2 / .bootstrap_ic / .ajustar_final` | `.evaluate / .metrics_summary / .feature_frequency / .coefficients / .pseudo_r2 / .bootstrap_ci / .fit_final` |
 | `.mejores_parametros(estabilidad=False / True)` | `.best_params() / .stability()` |
 | `.curvas_pr / .curva_umbral / .comparar_train_test / .matriz_confusion / .grafico_conjuntos / .grafico_parametros` | `misato.plots.evaluation.pr_curves / threshold_curve / train_test_chart / confusion_chart / sets_chart / params_chart` |
+| `join_plots / joint_plots .discrete_plot_joint(df, x_col, y_col, weights=)` | `misato.interactive.joint.discrete_joint(df, x, y, weights)` (table: `misato.stats.probability.joint_distribution`) |
+| `join_plots / joint_plots .continuous_plot_joint(df, x_col, y_col)` | `misato.interactive.joint.continuous_joint(df, x, y)` (grid: `misato.stats.probability.joint_density`) |
+| `conditional_prob.conditional_plot(df, given_col, free_col)` | `misato.interactive.conditional.conditional(df, given, free)` (slices: `misato.stats.probability.conditional_density`) |

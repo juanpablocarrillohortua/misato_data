@@ -158,3 +158,11 @@ golden.
 | Result columns are English (`count`, `pct`, `coef_mean`, `aor`, `estimate`, `ci_lower`, ...; see `tests/parity/test_evaluation.py`) | English identifiers |
 | `metrics_summary` parity is checked by formatting the returned table the legacy way and comparing it to the captured printout | The legacy only printed it |
 | Process note: this unit's implementation was written before its tests (the goldens predate both) | Logged deviation from TDD |
+
+### interactive (`join_plots`, `joint_plots`, `conditional_prob` → `misato.stats.probability`, `misato.interactive.joint`, `misato.interactive.conditional`)
+
+| Difference | Reason |
+|---|---|
+| `join_plots.py` and `joint_plots.py` (the latter an unweighted copy) are one module; both files' goldens are matched by it | One implementation |
+| `discrete_plot_joint(df, x_col, y_col, weights)` / `continuous_plot_joint(...)` / `conditional_plot(df, given_col, free_col)` are `discrete_joint(df, x, y, weights)` / `continuous_joint(df, x, y)` / `conditional(df, given, free)` and return the figure instead of calling `show()` | The caller decides when to show |
+| The densities and the joint table are computed in `stats.probability` (`joint_distribution`, `joint_density`, `conditional_density`) | Computation never draws |

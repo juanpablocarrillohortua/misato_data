@@ -136,6 +136,23 @@ class EvaluationPanel:
 
 
 @dataclass(frozen=True)
+class InteractivePanel:
+    """Sizes of the plotly figures."""
+
+    discrete_size: tuple[int, int] = (900, 650)
+    continuous_size: tuple[int, int] = (1100, 600)
+    conditional_size: tuple[int, int] = (1300, 780)
+    bar_width: float = 0.6
+    tick_size: int = 11
+    wall_opacity: float = 0.75
+    edge_width: int = 7
+    surface_opacity: float = 0.4
+    formula_size: int = 17
+    status_size: int = 13
+    slider_size: int = 15
+
+
+@dataclass(frozen=True)
 class Theme:
     """Sizes and roles shared by every static chart."""
 
@@ -197,6 +214,7 @@ class Theme:
     correlation: CorrelationPanel = field(default_factory=CorrelationPanel)
     pca: PCAPanel = field(default_factory=PCAPanel)
     evaluation: EvaluationPanel = field(default_factory=EvaluationPanel)
+    interactive: InteractivePanel = field(default_factory=InteractivePanel)
 
 
 THEME = Theme()

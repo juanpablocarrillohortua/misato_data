@@ -78,6 +78,13 @@ SECOND_SERIES: Final = "#FF7F0E"
 #: Colour map of confusion matrices.
 CONFUSION_CMAP: Final = "Blues"
 
+#: Plotly colour scale of 3D surfaces and bars, and the points sampled from
+#: it for curves (conditional slice, joint slice, marginals).
+SURFACE_SCALE: Final = "Tealgrn"
+SCALE_POINTS: Final = (0.95, 0.6, 0.9)
+#: Plotly template of interactive figures.
+PLOTLY_TEMPLATE: Final = "plotly_white"
+
 #: Default colours for the levels of a categorical variable, in order.
 CATEGORICAL: Final[tuple[str, ...]] = (
     "#5BA7DE",
