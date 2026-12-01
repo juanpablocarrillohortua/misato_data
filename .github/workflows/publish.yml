@@ -14,13 +14,20 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python: ["3.11", "3.13"]
+        include:
+          - python: "3.11"
+          - python: "3.13"
+          # Google Colab's preinstalled versions (incl. its ipython pin):
+          # misato must install there without upgrading anything.
+          - python: "3.13"
+            constraints: tests/constraints-colab.txt
+    name: test (${{ matrix.python }}${{ matrix.constraints && ', colab' || '' }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install ".[all]" pytest pytest-cov
+      - run: python -m pip install ${{ matrix.constraints && format('-c {0}', matrix.constraints) || '' }} ".[all]" pytest pytest-cov ipython
       - run: python -m pytest -q
 
   build:

@@ -12,6 +12,9 @@ All notable changes to this project are documented here. The format follows
   Colab's pinned `ipython==7.34.0` and broke the runtime; `show_map` uses
   the notebook's own IPython, and a missing one now asks for
   `pip install "ipython"`.
+- CI also tests on Google Colab's preinstalled versions
+  (`tests/constraints-colab.txt`), where `misato[all]` must install
+  without upgrading anything.
 
 ## [0.1.0] - 2026-12-01
 
