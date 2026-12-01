@@ -51,3 +51,33 @@ def test_loadings_table_parity(name: str) -> None:
 
     expected = golden(UNIT, name)["result"][0]
     assert_same(pca.loadings(*pca_inputs()), expected)
+
+
+#: The same goldens, reached through PCADiagnostics: the class path is proven
+#: against the legacy too (its scree labels are the component names).
+def diag() -> pca.PCADiagnostics:
+    return pca.PCADiagnostics(*pca_inputs())
+
+
+CLASS_CALLS = {
+    "scree_threshold": lambda: diag().scree(threshold=60),
+    "loadings": lambda: diag().loadings_chart(),
+    "loadings_pc23": lambda: diag().loadings_chart(pc_x="PC2", pc_y="PC3"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(CLASS_CALLS))
+def test_class_parity(name: str) -> None:
+    assert_parity(UNIT, name, CLASS_CALLS[name], keys=FIGURES)
+
+
+def test_report_draws_the_legacy_scree_then_loadings() -> None:
+    from tests.parity.check import golden
+    from tests.parity.fingerprint import assert_same, run
+
+    actual = run(lambda: diag().report(threshold=60, pc_x="PC2", pc_y="PC3"))
+    expected = (
+        golden(UNIT, "scree_threshold")["figures"]
+        + golden(UNIT, "loadings_pc23")["figures"]
+    )
+    assert_same(actual["figures"], expected, "pca/report.figures")

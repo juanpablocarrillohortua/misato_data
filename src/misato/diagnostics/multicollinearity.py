@@ -4,7 +4,7 @@ Layer: computation.
 
 The VIF of a predictor is ``1 / (1 - R²)`` of its regression on all the
 others: about 1 means it carries its own information, 5-10 means unstable
-coefficients, above ``VIF_HIGH`` (10) is the usual signal to drop one. The
+coefficients, above ``VIF_HIGH`` (5) is the usual signal to drop one. The
 target is excluded: VIF describes the predictors among themselves.
 
 When columns are exact linear combinations of others the design matrix loses

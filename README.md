@@ -35,6 +35,12 @@ tests = ms.stats.association.against_target(
 )
 vif = ms.diagnostics.vif(df.dropna(), "price", ["area", "rooms", "stratum"])
 
+ols = ms.diagnostics.OLSDiagnostics(model).report(fitted_rows)  # model: sm.OLS(...).fit()
+print(ols)                        # R², F, RSE, test decisions, influence counts
+ols.residuals_ax, ols.qq_ax, ols.influence_figure  # the charts it drew
+pca = ms.diagnostics.PCADiagnostics(fitted_pca, feature_names).report()
+pca.variance, pca.scree_axes, pca.loadings_axes
+
 with ms.option_context(locale="en"):  # figure text in English (default "es")
     ms.plots.boxplot(df, "area", "property_type")
 ```
@@ -45,7 +51,8 @@ keep customising them or draw into your own figure with `ax=`. Statistics
 return DataFrames or small result objects. Colours, sizes, thresholds and
 the text drawn on figures come from `misato.config`, so you only pass them
 when you want something different. Nothing prints, shows or changes global
-matplotlib settings.
+matplotlib settings: reports that draw keep their charts on the result
+(`plot=False` skips them).
 
 Slow results can be cached on disk by content:
 
