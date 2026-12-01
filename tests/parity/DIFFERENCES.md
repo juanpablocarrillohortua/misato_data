@@ -39,3 +39,19 @@ Each unit appends its own rows here when it lands.
 | `tight_layout()` only runs on a figure misato created | Legacy re-laid out the caller's figure when an `ax` was passed |
 | Grouped bars are drawn with `ax.bar` plus an explicit legend instead of `sns.barplot` | One bar primitive for all three charts; same geometry, labels and legend text |
 | Error messages are English and name the bad value; a missing column raises `KeyError` with suggestions | Consistent validation in `_core/validation.py` |
+
+### distribution (`fancy_hist`, `category_vs_numeric_plot` → `misato.plots.distribution`)
+
+| Difference | Reason |
+|---|---|
+| `fancy_hist` and `plot_num_relation` are one function, `hist(df, x, hue=None)` | Same contract as `bars` |
+| A non-numeric column raises `TypeError` (was `ValueError`) | It is a wrong type, not a wrong value |
+| `plot_faceted_histograms(df, num_col, cat_col)` is `faceted_hist(df, x, segment)` and returns the panels (was `None` after `plt.show()`) | Callers can keep styling the panels |
+| Faceted tick labels are not compared | Legacy `sns.set_theme()` enlarged fonts globally, so fewer ticks fit; bars, KDE lines, titles and axis labels match |
+| With `hue`, a bin's share is `(count / total) * 100` (was `count * 100 / total`) | One percentage helper (`_core.tables.shares`); differs by at most one ulp |
+
+### capture
+
+Each legacy case now runs after `matplotlib.rcdefaults()`: legacy modules
+call `sns.set_theme` globally, which otherwise leaked into every later
+golden.

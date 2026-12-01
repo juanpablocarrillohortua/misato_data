@@ -26,7 +26,14 @@ from misato._core.validation import require_choice, require_columns
 from misato.config.defaults import MAX_PANELS
 from misato.config.theme import THEME
 from misato.plots._annotate import bar_labels
-from misato.plots._base import Palette, axes_or_new, bar_row, colors, style_axes
+from misato.plots._base import (
+    Palette,
+    axes_or_new,
+    bar_row,
+    colors,
+    hue_legend,
+    style_axes,
+)
 
 #: Percentage base of grouped bars: each ``x`` group, each ``hue`` level or
 #: the grand total sums to 100%.
@@ -131,7 +138,7 @@ def _single(
     )
     style_axes(
         ax,
-        title=title or t("categorical.distribution_of", x=pretty(x)),
+        title=title or t("common.distribution_of", what=pretty(x)),
         xlabel=pretty(x),
         ylabel=_ylabel(pct),
         pct=pct,
@@ -208,21 +215,14 @@ def _grouped(
 
     style_axes(
         ax,
-        title=title or t("categorical.distribution_by", hue=pretty(hue), x=pretty(x)),
+        title=title or t("common.distribution_by", what=pretty(hue), by=pretty(x)),
         xlabel=pretty(x),
         ylabel=_ylabel(pct),
         pct=pct,
         rot=rot,
         headroom=_headroom(labels),
     )
-    legend = ax.legend(
-        title=pretty(hue),
-        frameon=True,
-        facecolor=THEME.background,
-        edgecolor="none",
-        fontsize=THEME.legend_size,
-    )
-    legend.get_title().set(fontweight="bold", color=THEME.ink)
+    hue_legend(ax, pretty(hue))
     if fig is not None:
         fig.tight_layout()
     return ax
@@ -311,7 +311,7 @@ def segmented_bars(
 
     if fig is not None:
         fig.suptitle(
-            title or t("categorical.distribution_by", hue=pretty(x), x=pretty(segment)),
+            title or t("common.distribution_by", what=pretty(x), by=pretty(segment)),
             x=0.02,
             ha="left",
             fontsize=THEME.title_size,

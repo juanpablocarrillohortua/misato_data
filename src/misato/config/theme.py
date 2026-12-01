@@ -32,6 +32,9 @@ class Theme:
     legend_size: float = 10.0
 
     bar_width: float = 0.62
+    #: Share of each bin a histogram bar fills (alone, and split by hue).
+    hist_fill: float = 0.98
+    grouped_hist_fill: float = 0.9
     grouped_bar_width: float = 0.7
     bar_label_padding: float = 4.0
     headroom: float = 0.05
@@ -40,6 +43,14 @@ class Theme:
     figsize: tuple[float, float] = (9.0, 7.0)
     grouped_figsize: tuple[float, float] = (10.0, 6.0)
     panel_size: tuple[float, float] = (4.5, 4.0)
+    facet_height: float = 3.5
+    facet_aspect: float = 1.2
+    facet_title_size: float = 11.0
+    facet_title_pad: float = 10.0
+    facet_suptitle_size: float = 14.0
+    facet_top: float = 0.85
+    facet_alpha: float = 0.6
+    grid_alpha: float = 0.3
 
 
 THEME = Theme()

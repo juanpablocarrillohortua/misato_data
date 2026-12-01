@@ -115,3 +115,15 @@ def style_axes(
     ax.xaxis.grid(False)
     ax.margins(y=headroom)
     sns.despine(ax=ax, left=True, bottom=True)
+
+
+def hue_legend(ax: Axes, title: str) -> None:
+    """Legend of the bars' labels, titled with the hue column."""
+    legend = ax.legend(
+        title=title,
+        frameon=True,
+        facecolor=THEME.background,
+        edgecolor="none",
+        fontsize=THEME.legend_size,
+    )
+    legend.get_title().set(fontweight="bold", color=THEME.ink)

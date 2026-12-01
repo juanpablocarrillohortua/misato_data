@@ -22,3 +22,6 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `fancy_barplot.fancy_bars(df, x, ...)` | `misato.plots.categorical.bars(df, x)` |
 | `fancy_barplot.plot_cat_relation(df, x, hue, ...)` | `misato.plots.categorical.bars(df, x, hue)` |
 | `segmented_bars.segmented_bars(..., norm="segmento" / "barra")` | `misato.plots.categorical.segmented_bars(..., norm="segment" / "x")` |
+| `fancy_hist.fancy_hist(df, x, ...)` | `misato.plots.distribution.hist(df, x)` |
+| `fancy_hist.plot_num_relation(df, x, hue, ...)` | `misato.plots.distribution.hist(df, x, hue)` |
+| `category_vs_numeric_plot.plot_faceted_histograms(df, num_col, cat_col)` | `misato.plots.distribution.faceted_hist(df, x, segment)` |

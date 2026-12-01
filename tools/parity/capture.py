@@ -65,6 +65,9 @@ def main(units: list[str]) -> None:
     legacy = _legacy_namespace()
     selected = [c for c in ALL_CASES if not units or c.unit in units]
     for case in selected:
+        # Legacy calls sns.set_theme / rcParams globally; reset so each golden
+        # reflects only its own call, not whatever ran before it.
+        matplotlib.rcdefaults()
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             golden = run(lambda c=case: c.legacy(legacy))

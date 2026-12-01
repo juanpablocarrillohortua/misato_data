@@ -7,9 +7,10 @@
 [common]
 count = "Conteo"
 percent = "Porcentaje"
+frequency = "Frecuencia"
 missing = "Sin datos"
+distribution_of = "Distribución de {what}"
+distribution_by = "Distribución de {what} por {by}"
 
 [categorical]
-distribution_of = "Distribución de {x}"
-distribution_by = "Distribución de {hue} por {x}"
 panel_title = "{segment} = {level}  (n={n:,})"
