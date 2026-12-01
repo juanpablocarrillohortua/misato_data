@@ -127,6 +127,18 @@ def test_report_text_follows_the_locale_when_rendered() -> None:
     assert len(lines) == 12
 
 
+def test_ols_report_chart_draws_both_residual_panels_on_one_figure() -> None:
+    model = fit(False)
+    axes = plots.ols_report(model)
+    assert len(axes) == 2 and axes[0].figure is axes[1].figure
+    assert [ax.get_title() for ax in axes] == [
+        "Residuales frente a valores ajustados",
+        "Gráfico Q-Q de los residuales",
+    ]
+    assert len(axes[0].collections[0].get_offsets()) == 400
+    assert len(axes[1].lines[0].get_xdata()) == 400
+
+
 def test_the_constructor_needs_a_fitted_model() -> None:
     with pytest.raises(TypeError, match="fitted"):
         OLSDiagnostics("not a model")

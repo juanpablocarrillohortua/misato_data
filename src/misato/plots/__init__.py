@@ -31,6 +31,7 @@ from misato.plots.comparison import boxplot
 from misato.plots.correlation import corr_matrix, relevance, target_correlation
 from misato.plots.diagnostics import (
     loadings_chart,
+    ols_report,
     ppca_chart,
     residual_qq,
     residuals_vs_fitted,
@@ -57,6 +58,7 @@ __all__ = [
     "missing",
     "missing_matrix",
     "normality_report",
+    "ols_report",
     "ppca_chart",
     "relevance",
     "residual_qq",

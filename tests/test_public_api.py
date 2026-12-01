@@ -33,6 +33,7 @@ def test_version_and_options_are_top_level() -> None:
         ("plots", "corr_matrix"),
         ("plots", "missing_matrix"),
         ("plots", "scree"),
+        ("plots", "ols_report"),
         ("diagnostics", "vif"),
         ("diagnostics", "OLSDiagnostics"),
         ("geo", "count_outside"),

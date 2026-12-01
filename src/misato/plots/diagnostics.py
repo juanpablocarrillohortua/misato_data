@@ -57,6 +57,23 @@ def residual_qq(model: Any, *, ax: Axes | None = None) -> Axes:
     return ax
 
 
+def ols_report(model: Any, *, figsize: tuple[float, float] | None = None) -> np.ndarray:
+    """Residuals against fitted values and their Q-Q plot, side by side.
+
+    The charts of :meth:`misato.diagnostics.regression.OLSDiagnostics.report`;
+    its influence chart is :func:`misato.interactive.influence.influence_plot`.
+
+    Returns
+    -------
+    ndarray of the two Axes.
+    """
+    fig, axes = plt.subplots(1, 2, figsize=figsize or THEME.ols_report_figsize)
+    residuals_vs_fitted(model, ax=axes[0])
+    residual_qq(model, ax=axes[1])
+    fig.tight_layout()
+    return np.asarray(axes)
+
+
 # --------------------------------------------------------------------- PCA
 def _panel_title(ax: Axes, text: str) -> None:
     ax.set_title(

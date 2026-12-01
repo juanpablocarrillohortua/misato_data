@@ -217,6 +217,7 @@ class Theme:
     box_figsize_horizontal: tuple[float, float] = (10.0, 7.0)
 
     diagnostics_figsize: tuple[float, float] = (8.0, 5.0)
+    ols_report_figsize: tuple[float, float] = (14.0, 5.0)
     diagnostics_alpha: float = 0.65
     influence_opacity: float = 0.7
 
