@@ -77,6 +77,6 @@ These rules are why the layout looks the way it does. Keep them when adding code
 
 ## History
 
-misato 0.1.0 is a port of a set of notebook helpers that were deleted once every function matched their output. Each original function's new name is in `docs/glossary.md`; every intentional difference (and the one legacy bug fixed) is in `tests/parity/DIFFERENCES.md`. The goldens in `tests/parity/golden/` are the only record of the original output: never regenerate them (`tools/parity/capture.py` needs the deleted code and is kept only as a record of how they were made). Edge cases the original documented and misato keeps:
+misato 0.1.0 is a port of a set of notebook helpers that were deleted once every function matched their output. Each original function's new name is in `docs/glossary.md`; every intentional difference (and the legacy bugs fixed) is in `tests/parity/DIFFERENCES.md`. The goldens in `tests/parity/golden/` are the only record of the original output: never regenerate them (`tools/parity/capture.py` needs the deleted code and is kept only as a record of how they were made). Edge cases the original documented and misato keeps:
 - `log_scale` and `log_transformation` cannot be used together.
 - A missing coordinate counts as neither inside nor outside the box.

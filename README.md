@@ -3,7 +3,7 @@
 Exploratory data analysis, statistical tests and model diagnostics for pandas
 DataFrames, with one consistent look and one consistent way of calling things.
 
-> **Status:** alpha (0.1.0). Ported from the original notebook helpers;
+> **Status:** alpha (0.1.1). Ported from the original notebook helpers;
 > every public function is checked against their output (`tests/parity/`).
 
 ## Install
@@ -17,6 +17,14 @@ pip install "misato[all]"           # everything
 ```
 
 Python 3.11 or newer.
+
+## Tour notebook
+
+[`examples/misato_tour.ipynb`](https://github.com/juanpablocarrillohortua/misato_data/blob/main/examples/misato_tour.ipynb) shows every
+public function once, on seaborn's penguins dataset, with the smallest call
+that does something useful.
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/juanpablocarrillohortua/misato_data/blob/main/examples/misato_tour.ipynb)
 
 ## Usage
 

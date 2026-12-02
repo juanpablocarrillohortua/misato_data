@@ -33,7 +33,7 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | `fancy_hist.fancy_hist(df, x, ...)` | `misato.plots.distribution.hist(df, x)` |
 | `fancy_hist.plot_num_relation(df, x, hue, ...)` | `misato.plots.distribution.hist(df, x, hue)` |
 | `category_vs_numeric_plot.plot_faceted_histograms(df, num_col, cat_col)` | `misato.plots.distribution.faceted_hist(df, x, segment)` |
-| `bivaraite_boxplot.plot_segmented_boxplot(df, num_col, cat_col, ...)` | `misato.plots.comparison.boxplot(df, x, by)` |
+| `bivaraite_boxplot.plot_segmented_boxplot(df, num_col, cat_col, show_points=...)` | `misato.plots.comparison.boxplot(df, x, by, outliers=...)` |
 | `triple_plot.normality_report(df, col, ...)` (numbers) | `misato.stats.normality.analyze(df, x).to_dict()` |
 | `triple_plot.normality_report(df, col, ...)["fig"]` | `misato.plots.distribution.normality_report(df, x)` |
 | `cred_intervals.colas_iguales_exacto / hpdi_exacto / colas_iguales_mcmc / hpdi_mcmc` | `misato.stats.intervals.equal_tail / hpdi / equal_tail_mcmc / hpdi_mcmc` |
