@@ -212,6 +212,7 @@ class Theme:
     box_width: float = 0.45
     box_linewidth: float = 1.2
     box_alpha: float = 0.75
+    box_rotation: float = 45.0
     outlier_size: float = 34.0
     outlier_alpha: float = 0.9
     outlier_edge_width: float = 0.9

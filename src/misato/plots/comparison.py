@@ -35,7 +35,7 @@ def boxplot(
     palette: Palette = None,
     ax: Axes | None = None,
     figsize: tuple[float, float] | None = None,
-    rot: float = 45,
+    rot: float | None = None,
     random_state: int = 0,
 ) -> Axes:
     """One box of numeric ``x`` per level of ``by``, with its outliers on top.
@@ -43,7 +43,9 @@ def boxplot(
     Whiskers reach the furthest value within ``WHISKER_IQR`` interquartile
     ranges of the box; every value beyond them is drawn as a dot in its
     box's colour (``outliers=False`` hides them). ``orient="h"`` lays the
-    boxes horizontally. ``random_state`` seeds the jitter of the dots so
+    boxes horizontally. ``rot`` turns the category labels only (default
+    ``THEME.box_rotation`` when vertical, level when horizontal); the value
+    axis is never rotated. ``random_state`` seeds the jitter of the dots so
     the chart is reproducible.
 
     Returns
@@ -83,7 +85,7 @@ def boxplot(
         title or t("common.distribution_by", what=pretty(x), by=pretty(by)),
         (horizontal_var, vertical_var),
         vertical,
-        rot,
+        (th.box_rotation if vertical else 0.0) if rot is None else rot,
     )
     if fig is not None:
         fig.tight_layout()
@@ -132,7 +134,7 @@ def _style(
     vertical: bool,
     rot: float,
 ) -> None:
-    """Title, bold axis labels, a grid along the value axis, rotated categories."""
+    """Title, bold axis labels, a grid along the value axis, turned categories."""
     th = THEME
     sns.despine(ax=ax, top=True, right=True, left=False, bottom=False)
     ax.set_title(
@@ -148,7 +150,8 @@ def _style(
     value_axis = ax.yaxis if vertical else ax.xaxis
     value_axis.grid(True, linestyle="--", alpha=th.grid_alpha, color=th.grid)
     if rot:
-        for tick in ax.get_xticklabels():
+        categories = ax.get_xticklabels() if vertical else ax.get_yticklabels()
+        for tick in categories:
             tick.set(rotation=rot, ha="right", rotation_mode="anchor")
     ax.set_axisbelow(True)
 

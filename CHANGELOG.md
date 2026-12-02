@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows
   per value of `x` (seaborn guessed the orientation); it now draws one
   horizontal box per level. Boxes of a `category`-dtype `by` are no longer
   shifted off their labels.
+- `plots.boxplot` rotates only the category labels: a horizontal boxplot
+  no longer turns its value-axis numbers by 45°.
 
 ## [0.1.1] - 2026-12-01
 

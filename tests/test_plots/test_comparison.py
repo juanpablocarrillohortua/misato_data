@@ -189,3 +189,17 @@ def test_boxplot_rotates_the_category_labels(
     kwargs = {} if rot is None else {"rot": rot}
     ax = comparison.boxplot(spread, "value", "group", **kwargs)
     assert {tick.get_rotation() for tick in ax.get_xticklabels()} == {expected}
+
+
+def test_boxplot_horizontal_keeps_the_numbers_and_categories_level(
+    spread: pd.DataFrame,
+) -> None:
+    ax = comparison.boxplot(spread, "value", "group", orient="h")
+    assert {tick.get_rotation() for tick in ax.get_xticklabels()} == {0.0}
+    assert {tick.get_rotation() for tick in ax.get_yticklabels()} == {0.0}
+
+
+def test_boxplot_horizontal_rot_turns_the_category_labels(spread: pd.DataFrame) -> None:
+    ax = comparison.boxplot(spread, "value", "group", orient="h", rot=30)
+    assert {tick.get_rotation() for tick in ax.get_yticklabels()} == {30.0}
+    assert {tick.get_rotation() for tick in ax.get_xticklabels()} == {0.0}
