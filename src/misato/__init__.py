@@ -24,7 +24,7 @@ from typing import TYPE_CHECKING, Any
 
 from misato.config import get_option, option_context, reset_option, set_option
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 
 _SUBPACKAGES = frozenset(
     {

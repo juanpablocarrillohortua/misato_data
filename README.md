@@ -66,7 +66,7 @@ results and one set of rules:
   the output of the original helpers (`tests/parity/`). Every intentional
   difference is recorded in `tests/parity/DIFFERENCES.md`.
 
-> **Status:** alpha (0.1.1 on PyPI).
+> **Status:** alpha (0.2.0 on PyPI).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
