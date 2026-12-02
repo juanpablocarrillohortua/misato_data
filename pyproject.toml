@@ -64,7 +64,7 @@ path = "src/misato/__init__.py"
 packages = ["src/misato"]
 
 [tool.hatch.build.targets.sdist]
-exclude = [".github", "CLAUDE.md", "examples", "tools"]
+exclude = [".github", "CLAUDE.md", "docs/images", "examples", "tools"]
 
 [tool.ruff]
 line-length = 88
