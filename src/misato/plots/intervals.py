@@ -18,6 +18,7 @@ from misato._core.i18n import t
 from misato.config import palettes
 from misato.config.defaults import INTERVAL_SEED, N_SIM
 from misato.config.theme import THEME
+from misato.plots._base import painted
 from misato.stats import intervals
 
 P = THEME.intervals
@@ -40,11 +41,15 @@ def _density_panel(ax: Axes, dist: Any, low: float, high: float) -> float:
     grid = np.linspace(low, high, P.curve_points)
     density = np.asarray(dist.pdf(grid), dtype=float)
     ax.grid(axis="y", color=THEME.grid, linestyle="-", linewidth=1, zorder=0)
-    ax.fill_between(grid, density, color=palettes.DENSITY_FILL, zorder=2)
+    ax.fill_between(grid, density, color=palettes.current().density_fill, zorder=2)
     ax.plot(grid, density, color=THEME.ink, linewidth=P.curve_width, zorder=3)
     mean = float(dist.mean())
     ax.axvline(
-        mean, color=palettes.SUBTLE, linestyle=":", linewidth=P.mean_width, zorder=4
+        mean,
+        color=palettes.current().subtle,
+        linestyle=":",
+        linewidth=P.mean_width,
+        zorder=4,
     )
     ax.set_ylabel(t("intervals.density"), fontsize=P.label_size)
     # labelbottom, not set_xticklabels: the x axis is shared with the bars.
@@ -65,7 +70,7 @@ def _interval_bars(ax: Axes, table: pd.DataFrame, mean: float) -> None:
         ax.plot(
             [lower, upper],
             [y, y],
-            color=palettes.INTERVALS[(source, kind)],
+            color=palettes.current().intervals[(source, kind)],
             linewidth=P.bar_width,
             solid_capstyle="butt",
             zorder=3,
@@ -81,7 +86,7 @@ def _interval_bars(ax: Axes, table: pd.DataFrame, mean: float) -> None:
                 fontsize=P.value_size,
                 ha=ha,
                 va="bottom",
-                color=palettes.SUBTLE,
+                color=palettes.current().subtle,
             )
     ax.set_yticks(
         [-i for i in range(len(table))],
@@ -94,6 +99,7 @@ def _interval_bars(ax: Axes, table: pd.DataFrame, mean: float) -> None:
     ax.set_ylim(-len(table) + 0.4, 0.8)
 
 
+@painted
 def credible_intervals(
     dist: Any,
     level: float = 0.95,
@@ -132,7 +138,7 @@ def credible_intervals(
         0.912,
         distribution_label(dist),
         fontsize=P.subtitle_size,
-        color=palettes.SUBTLE,
+        color=palettes.current().subtle,
     )
     low, high = float(dist.ppf(P.tail)), float(dist.ppf(1.0 - P.tail))
     mean = _density_panel(ax_density, dist, low, high)
@@ -140,7 +146,7 @@ def credible_intervals(
     for ax in (ax_density, ax_bars):
         ax.set_xlim(low, high)
         sns.despine(ax=ax, left=True, bottom=True)
-        ax.tick_params(colors=palettes.SUBTLE, labelsize=P.tick_size)
+        ax.tick_params(colors=palettes.current().subtle, labelsize=P.tick_size)
     top, left, right, bottom, hspace = P.margins
     fig.subplots_adjust(top=top, left=left, right=right, bottom=bottom, hspace=hspace)
     return fig

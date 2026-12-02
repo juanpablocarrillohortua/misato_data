@@ -7,18 +7,21 @@ directly, so no global matplotlib state is touched.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import functools
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ParamSpec, TypeVar
 
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mtick
 import numpy as np
 import seaborn as sns
 from matplotlib.axes import Axes
-from matplotlib.colors import Colormap
+from matplotlib.colors import Colormap, to_hex
 from matplotlib.container import BarContainer
 from matplotlib.figure import Figure
+from matplotlib.legend import Legend
+from matplotlib.text import Text
 from numpy.typing import ArrayLike
 
 from misato._core.i18n import t
@@ -26,25 +29,106 @@ from misato._core.types import Labels
 from misato.config import palettes
 from misato.config.theme import THEME
 
-#: What a ``palette=`` argument may be: a seaborn palette name or colours.
+_Params = ParamSpec("_Params")
+_Result = TypeVar("_Result")
+
+#: matplotlib's own surface and text colours: what a chart left unstyled.
+_WHITE, _BLACK = to_hex("white"), to_hex("black")
+
+
+def _is(colour: Any, default: str) -> bool:
+    return bool(to_hex(colour, keep_alpha=False) == default)
+
+
+def paint(figure: Figure) -> None:
+    """Give the parts a chart left at matplotlib's defaults the palette's colours.
+
+    White faces take the background, black spines and tick marks the frame,
+    black text the palette's plain text. Anything a chart coloured itself is
+    left alone, so painting twice changes nothing, and under ``rei`` (whose
+    roles are matplotlib's defaults) nothing changes at all.
+    """
+    p = palettes.current()
+    if _is(figure.get_facecolor(), _WHITE):
+        figure.set_facecolor(p.background)
+    for ax in figure.axes:
+        _paint_axes(ax, p)
+    _paint_text(figure, p)
+
+
+def _paint_axes(ax: Axes, p: palettes.Palette) -> None:
+    """Face, spines and ticks of one Axes."""
+    if _is(ax.get_facecolor(), _WHITE):
+        ax.set_facecolor(p.background)
+    for spine in ax.spines.values():
+        if _is(spine.get_edgecolor(), _BLACK):
+            spine.set_edgecolor(p.frame)
+    for axis in (ax.xaxis, ax.yaxis):
+        labels = axis.get_ticklabels(which="both")
+        if all(_is(label.get_color(), _BLACK) for label in labels):
+            axis.set_tick_params(which="both", labelcolor=p.plain)
+        axis.set_tick_params(which="both", color=p.frame)
+
+
+def _paint_text(figure: Figure, p: palettes.Palette) -> None:
+    """Legend frames and every text still in matplotlib's black."""
+    for legend in figure.findobj(Legend):
+        if _is(legend.get_frame().get_facecolor(), _WHITE):
+            legend.get_frame().set_facecolor(p.background)
+    for text in figure.findobj(Text):
+        if _is(text.get_color(), _BLACK):
+            text.set_color(p.plain)
+
+
+def _figure_of(drawn: Any) -> Figure | None:
+    """The figure a chart drew on, from whatever it returned."""
+    if isinstance(drawn, Figure):
+        return drawn
+    if isinstance(drawn, Axes):
+        figure = drawn.figure
+        return figure if isinstance(figure, Figure) else None
+    if isinstance(drawn, np.ndarray | list | tuple) and len(drawn):
+        return _figure_of(np.ravel(np.asarray(drawn, dtype=object))[0])
+    return None
+
+
+def painted(chart: Callable[_Params, _Result]) -> Callable[_Params, _Result]:
+    """Decorate a public chart so its figure takes the current palette."""
+
+    @functools.wraps(chart)
+    def draw(*args: _Params.args, **kwargs: _Params.kwargs) -> _Result:
+        drawn = chart(*args, **kwargs)
+        figure = _figure_of(drawn)
+        if figure is not None:
+            paint(figure)
+        return drawn
+
+    return draw
+
+
+#: What a ``palette=`` argument may be: a misato palette name ("rei",
+#: "misato", "asuka"), a seaborn palette name, or colours.
 Palette = str | Sequence[Any] | None
 
 
 def colors(n: int, palette: Palette = None) -> list[Any]:
-    """``n`` colours from a palette name, a colour list or the default palette.
+    """``n`` colours for the levels of a variable.
 
-    When a list has fewer than ``n`` colours, a generated palette with the
-    default saturation and lightness is used instead.
+    ``palette`` is a misato palette name (its group colours), a seaborn
+    palette name, a colour list, or ``None`` for the current palette. When
+    there are more levels than colours, a generated palette with the
+    palette's overflow saturation and lightness is used instead.
     """
-    if isinstance(palette, str):
+    if isinstance(palette, str) and palette not in palettes.PALETTES:
         return list(sns.color_palette(palette, n))
-    chosen = palette or palettes.CATEGORICAL
+    source = (
+        palettes.PALETTES[palette] if isinstance(palette, str) else palettes.current()
+    )
+    chosen = source.categorical if isinstance(palette, str) or not palette else palette
     if n <= len(chosen):
         return list(chosen[:n])
     return list(
-        sns.husl_palette(
-            n, s=palettes.OVERFLOW_SATURATION, l=palettes.OVERFLOW_LIGHTNESS
-        )
+        sns.husl_palette(n, s=source.overflow_saturation, l=source.overflow_lightness)
     )
 
 
@@ -135,12 +219,14 @@ def hue_legend(ax: Axes, title: str) -> None:
 
 def diverging_cmap() -> Colormap:
     """The package's diverging map for signed values centred on zero."""
-    low, high = palettes.DIVERGING_HUES
+    p = palettes.current()
+    low, high = p.diverging_hues
     cmap = sns.diverging_palette(
         low,
         high,
-        s=palettes.DIVERGING_SATURATION,
-        l=palettes.DIVERGING_LIGHTNESS,
+        s=p.diverging_saturation,
+        l=p.diverging_lightness,
+        center=p.diverging_center,
         as_cmap=True,
     )
     if not isinstance(cmap, Colormap):  # seaborn is untyped

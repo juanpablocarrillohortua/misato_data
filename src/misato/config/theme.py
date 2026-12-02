@@ -165,12 +165,31 @@ class MissingPanel:
 
 @dataclass(frozen=True)
 class Theme:
-    """Sizes and roles shared by every static chart."""
+    """Sizes and roles shared by every static chart.
 
-    ink: str = palettes.INK
-    text: str = palettes.TEXT
-    grid: str = palettes.GRID
-    background: str = palettes.BACKGROUND
+    The four surface colours are read from the current palette each time,
+    so ``set_option("palette", ...)`` takes effect on the next chart.
+    """
+
+    @property
+    def ink(self) -> str:
+        """Titles, bar labels and other emphasised text."""
+        return palettes.current().ink
+
+    @property
+    def text(self) -> str:
+        """Axis labels and tick labels."""
+        return palettes.current().text
+
+    @property
+    def grid(self) -> str:
+        """Grid lines."""
+        return palettes.current().grid
+
+    @property
+    def background(self) -> str:
+        """Figure and axes background."""
+        return palettes.current().background
 
     title_size: float = 18.0
     title_pad: float = 20.0

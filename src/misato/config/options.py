@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from misato.config.palettes import PALETTES
+
 
 @dataclass(frozen=True)
 class _Option:
@@ -23,6 +25,9 @@ class _Option:
 
 _REGISTRY: dict[str, _Option] = {
     "locale": _Option("es", lambda v: v in {"es", "en"}, "'es' or 'en'"),
+    "palette": _Option(
+        "rei", lambda v: v in PALETTES, " or ".join(repr(name) for name in PALETTES)
+    ),
     "cache_dir": _Option(
         ".misato_cache", lambda v: isinstance(v, str | Path), "a str or Path"
     ),

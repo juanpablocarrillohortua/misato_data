@@ -19,7 +19,7 @@ from matplotlib.colors import Colormap
 from misato._core.i18n import t
 from misato.config import palettes
 from misato.config.theme import THEME
-from misato.plots._base import axes_or_new, diverging_cmap
+from misato.plots._base import axes_or_new, diverging_cmap, painted
 from misato.stats import correlation
 from misato.stats.correlation import Method
 
@@ -44,6 +44,7 @@ def _fit_annotations(ax: Axes, n_columns: int, labels: np.ndarray) -> None:
             text.remove()
 
 
+@painted
 def corr_matrix(
     df: pd.DataFrame,
     cols: Iterable[Hashable] | None = None,
@@ -81,7 +82,7 @@ def corr_matrix(
         center=0,
         square=True,
         linewidths=P.cell_line_width,
-        linecolor="white",
+        linecolor=THEME.background,
         cbar_kws={
             "shrink": P.matrix_colorbar_shrink,
             "label": t(f"correlation.{method}"),
@@ -132,6 +133,7 @@ def _style_matrix(ax: Axes, title: str) -> None:
         tick.set(rotation=0)
 
 
+@painted
 def target_correlation(
     df: pd.DataFrame,
     target: Hashable,
@@ -164,7 +166,7 @@ def target_correlation(
         vmax=1,
         center=0,
         linewidths=P.cell_line_width,
-        linecolor="white",
+        linecolor=THEME.background,
         cbar_kws={
             "shrink": P.target_colorbar_shrink,
             "label": t("correlation.pearson_coefficient"),
@@ -186,18 +188,21 @@ def target_correlation(
         -0.3,
         subtitle or t("correlation.with_target_subtitle"),
         fontsize=P.target_subtitle_size,
-        color=palettes.SUBTLE,
+        color=palettes.current().subtle,
         ha="left",
     )
     ax.set_ylabel("")
     ax.set_xlabel("")
     ax.set_xticks([])
     for tick in ax.get_yticklabels():
-        tick.set(rotation=0, fontsize=THEME.tick_size, color=palettes.VALUE_TEXT)
+        tick.set(
+            rotation=0, fontsize=THEME.tick_size, color=palettes.current().value_text
+        )
     fig.tight_layout()
     return ax
 
 
+@painted
 def relevance(
     score: pd.DataFrame,
     *,
@@ -233,13 +238,13 @@ def relevance(
         0.92,
         subtitle or t("correlation.relevance_subtitle"),
         fontsize=P.relevance_subtitle_size,
-        color=palettes.SUBTLE,
+        color=palettes.current().subtle,
     )
     bars = ax.barh(
         data.index,
         data[column],
-        color=color or palettes.SCORE,
-        edgecolor="white",
+        color=color or palettes.current().score,
+        edgecolor=THEME.background,
         height=P.relevance_bar_height,
     )
     for bar, value in zip(bars, data[column], strict=True):
@@ -250,7 +255,7 @@ def relevance(
             va="center",
             ha="left",
             fontsize=P.relevance_value_size,
-            color=palettes.VALUE_TEXT,
+            color=palettes.current().value_text,
         )
     ax.set_xlabel(t("correlation.relevance_axis"), fontsize=P.relevance_label_size)
     ax.set_xlim(0, P.relevance_xmax)

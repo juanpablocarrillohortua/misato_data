@@ -53,12 +53,12 @@ These rules are why the layout looks the way it does. Keep them when adding code
 2. **Computation never imports matplotlib or plotly.** It returns DataFrames, tuples or small frozen result dataclasses (e.g. `NormalityReport`). Every chart lives in `plots/` (static) or `interactive/` (plotly) and consumes those results. A test is written once in `stats/` and reused by any chart.
    - **Lazy bridge (pandas `.plot` pattern):** a computation class may offer drawing methods (`OLSDiagnostics.report(plot=True)`, `PCADiagnostics.scree`) that import `misato.plots` / `misato.interactive` *inside* the method and delegate to the chart there. Never at module level: importing computation must not load rendering (and `plots.diagnostics` imports `diagnostics.pca`, so a top-level import would be a cycle). `tests/test_architecture.py` enforces both.
 3. **Settings have exclusive files:**
-   - Hex colours go **only** in `config/palettes.py` (including text, ink and grid colours).
+   - Hex colours go **only** in `config/palettes.py` (including text, ink and grid colours). Each named palette (`rei`, the default; `misato`, dark; `asuka`, warm) is a frozen `Palette` with every colour role. Code reads colours at draw time through `palettes.current()` (or `THEME.ink` and the other `THEME` surface properties), never at import, so `set_option("palette", ...)` applies to the next chart. A new role is added to every palette at once.
    - Font sizes, spacing and which palette colour plays which role go only in `config/theme.py`, which references `palettes`.
    - Numeric thresholds and caps go only in `config/defaults.py`.
    - User-facing text goes only in `config/locales/{es,en}.toml`, read via `_core/i18n.py`. Spanish is the default and English the fallback.
    - Identifiers and docstrings are English; only rendered text is localised.
-4. **Runtime options** use a pandas-style registry in `config/options.py`: `get_option`, `set_option`, `option_context`. Charts style their own artists from `THEME` (no `rcParams`, no `sns.set_theme`), so importing or calling misato never changes global state.
+4. **Runtime options** use a pandas-style registry in `config/options.py`: `get_option`, `set_option`, `option_context`. Charts style their own artists from `THEME` (no `rcParams`, no `sns.set_theme`), so importing or calling misato never changes global state. Every public static chart is decorated with `@painted` (`plots/_base.py`), which gives the parts left at matplotlib's defaults (white faces, black frame and text) the palette's colours; under `rei` that changes nothing.
 5. **Interchangeable algorithms register by name** in `_core/registry.py` (today: the normality tests, where `test="auto"` resolves). Add new interchangeable tests the same way rather than with `if` chains.
 6. **Calling contract:**
    - Plots: `func(df, x, hue=None, *, title=None, palette=None, ax=None, figsize=None) -> Axes`

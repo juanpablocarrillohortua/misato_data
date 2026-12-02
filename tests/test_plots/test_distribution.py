@@ -208,4 +208,4 @@ def test_normality_report_draws_in_the_first_palette_colour(
 ) -> None:
     fig = dist.normality_report(frame.dropna(), "value", kde=False)
     face = fig.axes[0].patches[0].get_facecolor()
-    assert to_hex(face) == palettes.CATEGORICAL[0].lower()
+    assert to_hex(face) == palettes.current().categorical[0].lower()

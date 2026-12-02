@@ -21,11 +21,12 @@ from misato.config import palettes
 from misato.config.defaults import SCREE_THRESHOLD
 from misato.config.theme import THEME
 from misato.diagnostics import pca
-from misato.plots._base import axes_or_new, colors, diverging_cmap
+from misato.plots._base import axes_or_new, colors, diverging_cmap, painted
 
 P = THEME.pca
 
 
+@painted
 def residuals_vs_fitted(model: Any, *, ax: Axes | None = None) -> Axes:
     """Residuals of a fitted OLS model against its fitted values, with y = 0.
 
@@ -42,6 +43,7 @@ def residuals_vs_fitted(model: Any, *, ax: Axes | None = None) -> Axes:
     return ax
 
 
+@painted
 def residual_qq(model: Any, *, ax: Axes | None = None) -> Axes:
     """Q-Q plot of a fitted model's residuals against the normal, 45° line.
 
@@ -55,6 +57,7 @@ def residual_qq(model: Any, *, ax: Axes | None = None) -> Axes:
     return ax
 
 
+@painted
 def ols_report(model: Any, *, figsize: tuple[float, float] | None = None) -> np.ndarray:
     """Residuals against fitted values and their Q-Q plot, side by side.
 
@@ -105,6 +108,7 @@ def _value_label(ax: Axes, text: str) -> None:
     )
 
 
+@painted
 def scree(
     model: Any,
     labels: Sequence[str] | None = None,
@@ -145,7 +149,7 @@ def scree(
             color=THEME.ink,
             linewidth=P.line_width,
             markersize=P.marker_size,
-            markeredgecolor="white",
+            markeredgecolor=THEME.background,
         )
         for i, v in enumerate(values):
             ax.annotate(
@@ -166,7 +170,7 @@ def scree(
         ax.set_axisbelow(True)
     for value, color in (
         (threshold, THEME.grid),
-        (P.strict_threshold, palettes.ACCENT),
+        (P.strict_threshold, palettes.current().accent),
     ):
         axes[1].axhline(
             y=value,
@@ -181,6 +185,7 @@ def scree(
     return np.asarray(axes)
 
 
+@painted
 def loadings_chart(
     model: Any,
     feature_names: Sequence[Hashable],
@@ -210,7 +215,7 @@ def loadings_chart(
         vmin=-1,
         vmax=1,
         linewidths=1.5,
-        linecolor="white",
+        linecolor=THEME.background,
         cbar=True,
         cbar_kws={"shrink": 0.8},
         annot_kws={"size": P.loadings_annotation_size, "weight": "bold"},
@@ -252,6 +257,7 @@ def loadings_chart(
     return np.asarray(axes)
 
 
+@painted
 def ppca_chart(
     w: Any,
     covariance: Any,
@@ -288,7 +294,7 @@ def ppca_chart(
             vmin=-limit,
             vmax=limit,
             linewidths=1.5,
-            linecolor="white",
+            linecolor=THEME.background,
             cbar=True,
             cbar_kws={"shrink": 0.8},
             annot_kws={"size": P.ppca_annotation_size, "weight": "bold"},

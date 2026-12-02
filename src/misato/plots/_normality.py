@@ -59,7 +59,7 @@ def _panel_title(ax: Axes, text: str) -> None:
         fontsize=P.panel_title_size,
         fontweight="bold",
         pad=P.panel_title_pad,
-        color=palettes.HEADING,
+        color=palettes.current().heading,
     )
 
 
@@ -118,7 +118,7 @@ def _hist_panel(
     )
     ax.axvline(
         report.mean,
-        color=palettes.ACCENT,
+        color=palettes.current().accent,
         ls=":",
         lw=P.mean_width,
         zorder=4,
@@ -164,8 +164,8 @@ def _box_panel(
         showfliers=False,
         boxprops={"facecolor": color, "edgecolor": "none", "alpha": P.fill_alpha},
         medianprops={"color": THEME.ink, "linewidth": P.median_line_width},
-        whiskerprops={"color": palettes.MUTED, "linewidth": P.whisker_width},
-        capprops={"color": palettes.MUTED, "linewidth": P.whisker_width},
+        whiskerprops={"color": palettes.current().muted, "linewidth": P.whisker_width},
+        capprops={"color": palettes.current().muted, "linewidth": P.whisker_width},
         zorder=2,
     )
     ax.set_ylim(-P.box_half_height, P.box_half_height)
@@ -184,7 +184,7 @@ def _box_panel(
             drawn,
             jitter,
             s=P.flier_size,
-            color=palettes.MUTED,
+            color=palettes.current().muted,
             alpha=P.flier_alpha,
             edgecolors="none",
             zorder=3,
@@ -194,7 +194,7 @@ def _box_panel(
         [0],
         marker="D",
         s=P.mean_marker_size,
-        color=palettes.ACCENT,
+        color=palettes.current().accent,
         zorder=5,
     )
     _panel_title(ax, t("normality.box_title"))
@@ -210,7 +210,7 @@ def _box_panel(
         ),
         (0.02, 0.04),
         "left",
-        palettes.NOTE_EDGE,
+        palettes.current().note_edge,
         linespacing=1.5,
     )
 
@@ -251,7 +251,7 @@ def _qq_panel(ax: Axes, report: NormalityReport, color: str, max_points: int) ->
         ax.plot(
             ref_x,
             ref_y,
-            color=palettes.ACCENT,
+            color=palettes.current().accent,
             linewidth=P.reference_width,
             zorder=3,
             label=label,
@@ -307,7 +307,9 @@ def _verdict(ax: Axes, report: NormalityReport, color: str) -> None:
             blocks.append(t("normality.caveat"))
     verdict = report.test.is_normal
     edge = (
-        palettes.MUTED if verdict is None else (color if verdict else palettes.ACCENT)
+        palettes.current().muted
+        if verdict is None
+        else (color if verdict else palettes.current().accent)
     )
     _note(
         ax,
@@ -339,11 +341,11 @@ def _note(
         fontsize=size,
         va="bottom",
         ha=ha,
-        color=palettes.HEADING,
+        color=palettes.current().heading,
         linespacing=linespacing,
         bbox={
             "boxstyle": "round,pad=0.5",
-            "facecolor": palettes.NOTE_FILL,
+            "facecolor": palettes.current().note_fill,
             "edgecolor": edge,
             "linewidth": edge_width,
         },
@@ -372,7 +374,11 @@ def draw(
         color=THEME.ink,
     )
     fig.text(
-        0.06, 0.905, _subtitle(report), fontsize=P.subtitle_size, color=palettes.SUBTLE
+        0.06,
+        0.905,
+        _subtitle(report),
+        fontsize=P.subtitle_size,
+        color=palettes.current().subtle,
     )
     _hist_panel(ax_hist, report, color, kde, kde_max_n, random_state)
     _box_panel(ax_box, report, color, max_fliers, random_state)
@@ -380,6 +386,6 @@ def draw(
     _verdict(ax_qq, report, color)
     for ax in fig.axes:
         sns.despine(ax=ax, left=True, bottom=True)
-        ax.tick_params(colors=palettes.SUBTLE, labelsize=P.tick_size)
+        ax.tick_params(colors=palettes.current().subtle, labelsize=P.tick_size)
     top, left, right, bottom, wspace = P.margins
     fig.subplots_adjust(top=top, left=left, right=right, bottom=bottom, wspace=wspace)

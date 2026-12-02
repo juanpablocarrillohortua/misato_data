@@ -43,6 +43,7 @@ from misato.plots._base import (
     axes_or_new,
     colors,
     hue_legend,
+    painted,
     style_bars,
 )
 from misato.stats.normality import analyze
@@ -54,6 +55,7 @@ Norm = Literal["x", "hue", "all"]
 _NORM_ALONG: dict[str, Along] = {"x": "rows", "hue": "columns", "all": "all"}
 
 
+@painted
 def hist(
     df: pd.DataFrame,
     x: Hashable,
@@ -150,7 +152,7 @@ def _single(
     bar_labels(ax, container, counts, pcts, opts.labels, fontsize=THEME.annotation_size)
     if kde:
         area = heights.sum() * (edges[1] - edges[0])
-        _kde_line(ax, values, edges, area, THEME.ink, palettes.BACKGROUND)
+        _kde_line(ax, values, edges, area, THEME.ink, palettes.current().background)
     style_bars(
         ax,
         opts,
@@ -236,6 +238,7 @@ def _grouped(
     return ax
 
 
+@painted
 def faceted_hist(
     df: pd.DataFrame,
     x: Hashable,
@@ -291,6 +294,7 @@ def faceted_hist(
     return np.asarray(grid.axes).ravel()
 
 
+@painted
 def normality_report(
     df: pd.DataFrame,
     x: Hashable,
@@ -331,7 +335,7 @@ def normality_report(
     _normality.draw(
         fig,
         report,
-        color=color or palettes.CATEGORICAL[0],
+        color=color or palettes.current().categorical[0],
         kde=kde,
         max_qq_points=max_qq_points,
         max_fliers=max_fliers,

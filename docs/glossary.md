@@ -13,6 +13,7 @@ Domain terms used in misato, and the legacy name each public object replaces.
 | **norm** | Which total a percentage is taken over: each `x` group, each `hue` level / `segment`, or `all`. |
 | **labels** | Text written on each bar: `none`, `count`, `pct`, or `both`. |
 | **share** | A cell of a frequency table expressed as a percentage of its base total (`_core.tables.shares`). |
+| **palette** | The named set of colours every chart reads: `rei` (default, cool blues on white), `misato` (dark) or `asuka` (warm). Chosen with `set_option("palette", ...)`; a chart's `palette=` argument also takes a name, but there it only changes the group colours. |
 | **locale** | Language of every text drawn on a figure (`es` by default, `en`). |
 | **mode** | How a normality analysis treats the scale: `identity`, `log_scale` (axis only, data untouched) or `log_transformation` (data replaced by log10). |
 | **neg_strategy** | What a log transformation does with values <= 0: `shift`, `signed` or `drop`. |

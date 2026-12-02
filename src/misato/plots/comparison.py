@@ -19,11 +19,12 @@ from misato._core.i18n import t
 from misato._core.validation import require_choice, require_columns
 from misato.config.defaults import WHISKER_IQR
 from misato.config.theme import THEME
-from misato.plots._base import Palette, axes_or_new, colors
+from misato.plots._base import Palette, axes_or_new, colors, painted
 
 Orient = Literal["v", "h"]
 
 
+@painted
 def boxplot(
     df: pd.DataFrame,
     x: Hashable,

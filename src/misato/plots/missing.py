@@ -12,10 +12,12 @@ from matplotlib.axes import Axes
 
 from misato._core.i18n import t
 from misato.config.theme import THEME
+from misato.plots._base import painted
 
 P = THEME.missing
 
 
+@painted
 def missing_matrix(df: pd.DataFrame, *, title: str | None = None) -> Axes:
     """Missing-value pattern of every column, labelled with its missing share.
 

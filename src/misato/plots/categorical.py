@@ -33,6 +33,7 @@ from misato.plots._base import (
     bar_row,
     colors,
     hue_legend,
+    painted,
     style_bars,
 )
 
@@ -47,6 +48,7 @@ _NORM_ALONG: dict[str, Along] = {"x": "rows", "hue": "columns", "all": "all"}
 _SEGMENT_ALONG: dict[str, Along] = {"segment": "columns", "x": "rows", "all": "all"}
 
 
+@painted
 def bars(
     df: pd.DataFrame,
     x: Hashable,
@@ -206,6 +208,7 @@ def _grouped(
     return ax
 
 
+@painted
 def segmented_bars(
     df: pd.DataFrame,
     x: Hashable,

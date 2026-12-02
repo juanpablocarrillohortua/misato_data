@@ -52,9 +52,9 @@ def influence_plot(check: InfluenceCheck) -> Any:
     fig.add_vline(
         x=check.leverage_limit,
         line_dash="dash",
-        line_color=palettes.THRESHOLD,
+        line_color=palettes.current().threshold,
         annotation_text=f"h = {check.leverage_limit:.3f}",
     )
     for y in (STUDENTIZED_LIMIT, -STUDENTIZED_LIMIT):
-        fig.add_hline(y=y, line_dash="dash", line_color=palettes.REFERENCE)
+        fig.add_hline(y=y, line_dash="dash", line_color=palettes.current().reference)
     return fig

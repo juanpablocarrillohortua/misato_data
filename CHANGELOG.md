@@ -16,6 +16,10 @@ All notable changes to this project are documented here. The format follows
 
 - `plots.hist(..., kde=True)` draws a density curve over each histogram,
   scaled to the area of its bars (one curve per `hue` level).
+- Three palettes named after the Evangelion pilots: `rei` (the original
+  look, still the default), `misato` (dark) and `asuka` (warm). Switch with
+  `set_option("palette", "misato")` or `option_context(palette=...)`; a
+  chart's `palette=` argument also accepts the names for its group colours.
 
 ### Fixed
 

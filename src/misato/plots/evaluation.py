@@ -20,6 +20,7 @@ from misato._core.optional import require
 from misato.config import palettes
 from misato.config.theme import THEME
 from misato.evaluation.cross_validation import CVEvaluator, crossing
+from misato.plots._base import painted
 
 P = THEME.evaluation
 
@@ -60,6 +61,7 @@ def value_text(value: Any) -> str:
     return str(value)
 
 
+@painted
 def sets_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
     """Fold × hyper-parameter mosaic of the values the grid search chose.
 
@@ -73,7 +75,7 @@ def sets_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
     set_of = {fold: n for n, folds in enumerate(sets["folds"]) for fold in folds}
     ax = _axes(ax, (1.5 * n_params + 2.5, 0.55 * n_folds + 2))
     for row, fold in enumerate(labels.index):
-        color = palettes.SETS[set_of[fold] % len(palettes.SETS)]
+        color = palettes.current().sets[set_of[fold] % len(palettes.current().sets)]
         for col, param in enumerate(params):
             ax.add_patch(
                 Rectangle(
@@ -81,7 +83,7 @@ def sets_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
                     1,
                     1,
                     facecolor=to_rgba(color, P.cell_alpha),
-                    edgecolor="white",
+                    edgecolor=THEME.background,
                     linewidth=2,
                 )
             )
@@ -92,7 +94,7 @@ def sets_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
                 ha="center",
                 va="center",
                 fontsize=P.small_size,
-                color=palettes.EVAL_INK,
+                color=palettes.current().eval_ink,
             )
     ax.set_xlim(-0.5, n_params - 0.5)
     ax.set_ylim(n_folds - 0.5, -0.5)
@@ -123,6 +125,7 @@ def sets_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
     return ax
 
 
+@painted
 def params_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
     """One 100 % bar per hyper-parameter, one segment per value chosen.
 
@@ -134,6 +137,7 @@ def params_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
     params = list(parameters.index)
     stability = dict(zip(params, parameters["stability"].astype(float), strict=True))
     ax = _axes(ax, (P.params_width, 0.7 * len(params) + 1.5))
+    ramp = palettes.current().value_ramp
     for row, param in enumerate(params):
         data = values[values["parameter"] == param]
         left = 0.0
@@ -145,8 +149,8 @@ def params_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
                 pct,
                 left=left,
                 height=0.6,
-                color=palettes.VALUE_RAMP[min(rank, len(palettes.VALUE_RAMP) - 1)],
-                edgecolor="white",
+                color=ramp[min(rank, len(ramp) - 1)],
+                edgecolor=THEME.background,
                 linewidth=2,
             )
             if pct >= P.min_labelled_pct:
@@ -157,7 +161,7 @@ def params_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
                     ha="center",
                     va="center",
                     fontsize=P.small_size,
-                    color="white" if rank == 0 else palettes.EVAL_INK,
+                    color="white" if rank == 0 else palettes.current().eval_ink,
                 )
             left += pct
         ax.text(
@@ -166,7 +170,7 @@ def params_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
             f"{stability[param]:.0f} %",
             va="center",
             fontsize=P.small_size,
-            color=palettes.EVAL_TEXT,
+            color=palettes.current().eval_text,
         )
     ax.set_xlim(0, 100)
     ax.set_ylim(len(params) - 0.5, -0.5)
@@ -183,6 +187,7 @@ def params_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
     return ax
 
 
+@painted
 def pr_curves(
     evaluator: CVEvaluator,
     thresholds: Sequence[float] = (0.2, 0.4, 0.6, 0.8),
@@ -235,6 +240,7 @@ def _band(
     )
 
 
+@painted
 def threshold_curve(
     evaluator: CVEvaluator,
     thresholds: Sequence[float] | None = None,
@@ -255,7 +261,7 @@ def threshold_curve(
         precision,
         table["precision_std"].to_numpy(),
         t("evaluation.mean_precision"),
-        palettes.FIRST_SERIES,
+        palettes.current().first_series,
     )
     _band(
         ax,
@@ -263,17 +269,17 @@ def threshold_curve(
         recall,
         table["recall_std"].to_numpy(),
         t("evaluation.mean_recall"),
-        palettes.SECOND_SERIES,
+        palettes.current().second_series,
     )
     k, value = crossing(table)
-    ax.axvline(x=k, color=palettes.REFERENCE, linestyle="--", alpha=0.7)
-    ax.scatter([k], [value], color=palettes.THRESHOLD, zorder=5)
+    ax.axvline(x=k, color=palettes.current().reference, linestyle="--", alpha=0.7)
+    ax.scatter([k], [value], color=palettes.current().threshold, zorder=5)
     ax.annotate(
         t("evaluation.crossing", k=k),
         (k, value),
         xytext=(15, -15),
         textcoords="offset points",
-        arrowprops={"arrowstyle": "->", "color": "black", "lw": 0.8},
+        arrowprops={"arrowstyle": "->", "color": THEME.ink, "lw": 0.8},
     )
     ax.set_xlabel(t("evaluation.threshold_axis"))
     ax.set_ylabel(t("evaluation.score"))
@@ -286,6 +292,7 @@ def threshold_curve(
     return ax
 
 
+@painted
 def train_test_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
     """Grouped bars of each metric's mean ± std on train and test rows."""
     table = evaluator.train_test()
@@ -294,8 +301,8 @@ def train_test_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
     x = np.arange(len(metrics))
     width = P.pair_width
     for shift, split, color in (
-        (-width / 2, "train", palettes.FIRST_SERIES),
-        (width / 2, "test", palettes.SECOND_SERIES),
+        (-width / 2, "train", palettes.current().first_series),
+        (width / 2, "test", palettes.current().second_series),
     ):
         bars = ax.bar(
             x + shift,
@@ -312,7 +319,7 @@ def train_test_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
         table[["train_mean", "test_mean"]].to_numpy()
         - table[["train_std", "test_std"]].to_numpy()
     ).min()
-    ax.axhline(0, color=palettes.REFERENCE, lw=0.8)
+    ax.axhline(0, color=palettes.current().reference, lw=0.8)
     ax.set_xticks(x, metrics)
     ax.set_xlabel(t("evaluation.metric"))
     ax.set_ylabel(t("evaluation.score"))
@@ -324,11 +331,12 @@ def train_test_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
     return ax
 
 
+@painted
 def confusion_chart(evaluator: CVEvaluator, ax: Axes | None = None) -> Axes:
     """Confusion matrix of the pooled out-of-fold predictions."""
     metrics = require("sklearn.metrics")
     display = metrics.ConfusionMatrixDisplay(confusion_matrix=evaluator.confusion())
-    display.plot(cmap=palettes.CONFUSION_CMAP, ax=ax)
+    display.plot(cmap=palettes.current().confusion_cmap, ax=ax)
     result: Axes = display.ax_
     return result
 

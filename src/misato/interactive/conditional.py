@@ -89,7 +89,7 @@ def conditional_surface(
     plotly Figure
     """
     go, subplots = plotly()
-    scale = colorscale or palettes.SURFACE_SCALE
+    scale = colorscale or palettes.current().surface_scale
     result = probability.conditional_density(
         df, given, free, grid_size=grid_size, n_steps=n_steps
     )
@@ -176,7 +176,7 @@ def conditional_surface(
     fig.update_layout(
         title=title
         or t("interactive.conditional_title", free=free_label, given=given_label),
-        template=palettes.PLOTLY_TEMPLATE,
+        template=palettes.current().plotly_template,
         width=w,
         height=h,
         showlegend=False,

@@ -80,12 +80,12 @@ def discrete_joint(
     w, h = P.discrete_size
     fig.update_layout(
         title=title or default_title,
-        template=palettes.PLOTLY_TEMPLATE,
+        template=palettes.current().plotly_template,
         width=w,
         height=h,
         margin={"l": 0, "r": 0, "t": 60, "b": 0},
         coloraxis={
-            "colorscale": colorscale or palettes.SURFACE_SCALE,
+            "colorscale": colorscale or palettes.current().surface_scale,
             "cmin": 0,
             "cmax": table.to_numpy().max(),
             "colorbar": {"title": "P(X, Y)", "tickformat": ".0%", "len": 0.6},
@@ -131,7 +131,7 @@ def continuous_joint(
     plotly Figure
     """
     go, subplots = plotly()
-    scale = colorscale or palettes.SURFACE_SCALE
+    scale = colorscale or palettes.current().surface_scale
     density = probability.joint_density(df, x, y, grid_size=grid_size)
     x_label, y_label = pretty(x), pretty(y)
     fig = subplots.make_subplots(
@@ -177,7 +177,7 @@ def continuous_joint(
     w, h = P.continuous_size
     fig.update_layout(
         title=title or t("interactive.joint_title", x=x_label, y=y_label),
-        template=palettes.PLOTLY_TEMPLATE,
+        template=palettes.current().plotly_template,
         width=w,
         height=h,
         showlegend=False,

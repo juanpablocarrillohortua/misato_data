@@ -88,3 +88,37 @@ every killable one:
 - **Cosmetic**: `zorder`, `despine`, grid on/off, `set_axisbelow`, halo
   width arithmetic, `tight_layout`, suptitle `x`, facet line width and tick
   labels, `hist`'s default `rot` of 0 vs ±1°.
+
+## Palettes (`config/palettes.py`, `config/options.py`, `plots/_base.py`)
+
+Session on a working-tree copy: 291 mutants, 115 killed, 2 incompetent
+(UTF-8 decode, really killed), 174 survived. The copy's chart tests were
+pinned to `rei` for speed; `tests/test_config/test_palettes.py` checks
+`misato` explicitly. Survivors in `_base.py` and `options.py` were
+re-applied by hand with the config, plot **and** parity tests. New tests
+kill every killable one:
+
+- `paint` under `misato`: spines, tick marks, default legend frames and
+  default text change, while colours a chart chose itself are kept (the
+  title's ink, `target_correlation`'s tick labels);
+- multi-panel returns are painted;
+- `@painted` keeps the chart's name and docstring;
+- a `Palette` cannot be changed in place.
+
+Equivalent or not worth a test:
+
+- **Palette data** (about 80): hue angles, saturation, lightness, overflow
+  values and `SCALE_POINTS` nudged by ±1 or ±1.0. These are tuning values,
+  not logic. Contrast and shape tests guard what matters (readable text,
+  eight distinct group colours, the same series lengths as rei).
+- **`_is`** `==`→`<=`/`>=`/`is not`: no chart sets a non-default face or
+  spine colour that would tell them apart.
+- **`_figure_of`**: `[0]`→`[-1]`/`[1]` (every panel shares one figure);
+  `and`→`or` (only reached with a chart's own return value).
+- **`frozen=True`** on the private `_Option` and `BarOptions` (never
+  mutated).
+- **Older styling in `_base.py`** (`style_bars`, `count_formatter`): tick
+  lengths, grid widths, `despine`, `set_axisbelow`, legend `frameon`, the
+  title sizes of panels, the 1000 → "1.0k" boundary, default `pct` / `rot`
+  of `BarOptions`, keyword-only markers. These are cosmetic, and only
+  testable through private helpers.
