@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `plots.boxplot` draws only the outliers (values beyond
+  1.5 IQR, the whisker reach) as dots in their box's colour, instead of
+  every value in grey. Its `points=` argument is now `outliers=`.
+
+### Added
+
+- `plots.hist(..., kde=True)` draws a density curve over each histogram,
+  scaled to the area of its bars (one curve per `hue` level).
+
+### Fixed
+
+- `plots.boxplot(..., orient="h")` with a numeric `by` drew one vertical box
+  per value of `x` (seaborn guessed the orientation); it now draws one
+  horizontal box per level. Boxes of a `category`-dtype `by` are no longer
+  shifted off their labels.
+
 ## [0.1.1] - 2026-12-01
 
 ### Fixed

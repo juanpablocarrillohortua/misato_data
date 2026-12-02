@@ -8,14 +8,16 @@ from __future__ import annotations
 from collections.abc import Callable, Hashable
 from typing import Any, Literal
 
+import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib import cbook
 from matplotlib.axes import Axes
 
 from misato._core.formatting import pretty
 from misato._core.i18n import t
-from misato._core.sampling import seeded_global_rng
 from misato._core.validation import require_choice, require_columns
+from misato.config.defaults import WHISKER_IQR
 from misato.config.theme import THEME
 from misato.plots._base import Palette, axes_or_new, colors
 
@@ -28,7 +30,7 @@ def boxplot(
     by: Hashable,
     *,
     orient: Orient = "v",
-    points: bool = True,
+    outliers: bool = True,
     title: str | None = None,
     palette: Palette = None,
     ax: Axes | None = None,
@@ -36,10 +38,13 @@ def boxplot(
     rot: float = 45,
     random_state: int = 0,
 ) -> Axes:
-    """One box of numeric ``x`` per level of ``by``, with the raw points on top.
+    """One box of numeric ``x`` per level of ``by``, with its outliers on top.
 
-    ``orient="h"`` lays the boxes horizontally. ``random_state`` seeds the
-    jitter of the points so the chart is reproducible.
+    Whiskers reach the furthest value within ``WHISKER_IQR`` interquartile
+    ranges of the box; every value beyond them is drawn as a dot in its
+    box's colour (``outliers=False`` hides them). ``orient="h"`` lays the
+    boxes horizontally. ``random_state`` seeds the jitter of the dots so
+    the chart is reproducible.
 
     Returns
     -------
@@ -53,31 +58,25 @@ def boxplot(
     ax, fig = axes_or_new(ax, figsize or default_size)
     horizontal_var, vertical_var = (by, x) if vertical else (x, by)
 
+    box_colors = colors(df[by].nunique(), palette)
     sns.boxplot(
         data=df,
         x=horizontal_var,
         y=vertical_var,
+        orient=orient,  # seaborn would guess "v" when both columns are numeric
         hue=by,
-        palette=colors(df[by].nunique(), palette),
+        palette=box_colors,
         legend=False,
         width=th.box_width,
         linewidth=th.box_linewidth,
+        whis=WHISKER_IQR,
+        dodge=False,  # one box per level: a categorical dtype must not shift it
         fliersize=0,
         boxprops={"alpha": th.box_alpha},
         ax=ax,
     )
-    if points:
-        with seeded_global_rng(random_state):
-            sns.stripplot(
-                data=df,
-                x=horizontal_var,
-                y=vertical_var,
-                color=th.ink,
-                alpha=th.point_alpha,
-                size=th.point_size,
-                jitter=th.jitter,
-                ax=ax,
-            )
+    if outliers:
+        _outliers(ax, df, x, by, box_colors, vertical, random_state)
 
     _style(
         ax,
@@ -89,6 +88,41 @@ def boxplot(
     if fig is not None:
         fig.tight_layout()
     return ax
+
+
+def _outliers(
+    ax: Axes,
+    df: pd.DataFrame,
+    x: Hashable,
+    by: Hashable,
+    box_colors: list[Any],
+    vertical: bool,
+    random_state: int,
+) -> None:
+    """Dots for the values beyond each box's whiskers, in that box's colour."""
+    th = THEME
+    ticks = ax.get_xticklabels() if vertical else ax.get_yticklabels()
+    axis = 0 if vertical else 1
+    order = {tick.get_text(): tick.get_position()[axis] for tick in ticks}
+    rng = np.random.default_rng(random_state)
+    values = pd.to_numeric(df[x], errors="coerce")
+    for level, color in zip(order, box_colors, strict=True):
+        group = values[df[by].astype(str) == level].dropna().to_numpy()
+        fliers = cbook.boxplot_stats(group, whis=WHISKER_IQR)[0]["fliers"]
+        if not len(fliers):
+            continue
+        spot = order[level] + rng.uniform(-th.jitter, th.jitter, len(fliers))
+        across, along = (spot, fliers) if vertical else (fliers, spot)
+        ax.scatter(
+            across,
+            along,
+            s=th.outlier_size,
+            color=color,
+            alpha=th.outlier_alpha,
+            edgecolors=th.ink,
+            linewidths=th.outlier_edge_width,
+            zorder=3,
+        )
 
 
 def _style(

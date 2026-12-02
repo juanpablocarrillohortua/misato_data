@@ -42,3 +42,49 @@ options, the scree default (now `SCREE_THRESHOLD`), `kaiser_count`'s `> 1`,
   only differs for a row that is high-leverage, has |r| > 2 and is not
   influential. Cook = r²/p · h/(1-h) > (4/p)·(2p/n) = 8/n > 4/n rules it out.
 - **`!=`→`is not`** on the names count: small ints are cached in CPython.
+
+## Boxplot outliers and `hist(kde=)` (`plots/comparison.py`, `plots/distribution.py`)
+
+Session on a working-tree copy, scoped to the two modules: 634 mutants.
+The first run was void: the test command used a Git Bash path (`/d/...`)
+that Windows cannot launch, so every mutant was "incompetent" and none
+survived. Rerun with a Windows interpreter path, and outcomes counted by
+type. Also, cosmic-ray marks a mutant "incompetent" when it cannot decode
+pytest's output (a Spanish console is not UTF-8). Those mutants were
+killed, so they are counted as kills.
+
+Survivors were then re-applied by hand against the unit tests **and** the
+parity tests, which the cosmic-ray command had left out. New tests kill
+every killable one:
+
+- outlier placement on a later box, in both orientations;
+- jitter on both sides of the box;
+- a single draw of each outlier;
+- curve shape per level;
+- the area rule near zero (`edges[1] % edges[0]` equals the width for
+  positive data);
+- a two-value level;
+- the KDE sample cap;
+- default figure sizes;
+- tick rotation;
+- an empty bin under `norm="x"`;
+- per-panel y scales;
+- keyword-only options;
+- the report's default colour.
+
+48 remain, all equivalent or cosmetic:
+
+- **Annotations** (165): never evaluated.
+- **Equivalent**:
+  - `strict=True`→`False` on zips of equal length;
+  - `[0]`→`[-1]` on one-element lists;
+  - `orient >= "v"` and `is "v"` on a validated `"v"`/`"h"`;
+  - the jitter's sign and default seed (uniform and symmetric);
+  - `fliersize` 0→-1 (both draw nothing);
+  - `colors(1)` vs `colors(2)` first colour.
+- **KDE sample cap**: `>`→`>=` (a full permutation fits the same KDE),
+  `==`, `is`, the seed and `replace=True` change only which rows feed a
+  curve above `KDE_MAX_N` rows. It is a speed cap, so no honest test sees it.
+- **Cosmetic**: `zorder`, `despine`, grid on/off, `set_axisbelow`, halo
+  width arithmetic, `tight_layout`, suptitle `x`, facet line width and tick
+  labels, `hist`'s default `rot` of 0 vs ±1°.

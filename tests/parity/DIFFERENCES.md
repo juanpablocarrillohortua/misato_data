@@ -33,7 +33,7 @@ Everything below is a deliberate difference between legacy and `misato`.
 
 | Case | What varies | How the test compares |
 |---|---|---|
-| `comparison/boxplot_*` | seaborn strip-plot jitter is unseeded | only the value axis of the points is compared |
+| `comparison/boxplot_*` | seaborn strip-plot jitter is unseeded | the dots are reduced to the sorted values beyond their own box's whiskers |
 | `evaluation/*` | `fit_time` / `score_time` columns and the times printed in the summary | timing columns and lines are dropped |
 
 ## Per unit
@@ -70,9 +70,10 @@ golden.
 
 | Difference | Reason |
 |---|---|
-| `plot_segmented_boxplot(df, num_col, cat_col, show_points=, x_rotation=)` is `boxplot(df, x, by, points=, rot=)`; it returns the Axes and accepts `ax=` | Same contract as every chart; legacy returned `None` after `plt.show()` |
-| Point jitter is seeded (`random_state=0`) and numpy's global RNG state is restored afterwards | Legacy jitter was unseeded, so the chart changed on every call |
-| Only the value coordinate of the points is compared | Legacy jitter was random |
+| `plot_segmented_boxplot(df, num_col, cat_col, show_points=, x_rotation=)` is `boxplot(df, x, by, outliers=, rot=)`; it returns the Axes and accepts `ax=` | Same contract as every chart; legacy returned `None` after `plt.show()` |
+| Only the outliers (beyond `WHISKER_IQR` = 1.5 IQR) are drawn, as dots in their box's colour, instead of every value in grey | Every value hid the boxes; the outliers are what the dots were for. Parity compares the legacy points beyond the whiskers with the new dots, by value |
+| Dot jitter is seeded (`random_state=0`) with its own generator; numpy's global RNG is untouched | Legacy jitter was unseeded, so the chart changed on every call |
+| `orient` is passed to seaborn, and boxes are centred on their level (`dodge=False`) | **Legacy bug fixed:** with a numeric `by` (`boxplot_h_nopoints`, `stratum`) seaborn guessed a vertical chart and drew one box per *price*; a `category`-dtype `by` had its boxes shifted off their ticks. That case's golden records the bug, so only its titles, axis labels and legend are compared |
 
 ### normality (`triple_plot` → `misato.stats.normality` + `misato.plots.distribution.normality_report`)
 

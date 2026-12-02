@@ -15,8 +15,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib import patheffects
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from scipy.stats import gaussian_kde
 
 from misato._core.binning import bin_edges
 from misato._core.formatting import pretty
@@ -31,7 +33,7 @@ from misato._core.validation import (
     require_positive_int,
 )
 from misato.config import palettes
-from misato.config.defaults import KDE_MAX_N, MAX_FLIERS, MAX_QQ_POINTS
+from misato.config.defaults import KDE_GRID, KDE_MAX_N, MAX_FLIERS, MAX_QQ_POINTS
 from misato.config.theme import THEME
 from misato.plots import _normality
 from misato.plots._annotate import bar_labels
@@ -60,6 +62,7 @@ def hist(
     pct: bool = False,
     norm: Norm = "x",
     labels: Labels = "none",
+    kde: bool = False,
     title: str | None = None,
     hue_order: Sequence[Any] | None = None,
     palette: Palette = None,
@@ -72,7 +75,8 @@ def hist(
 
     Missing and infinite values are dropped before binning. ``n_bins``
     defaults to the Freedman-Diaconis rule; with ``hue`` the edges are
-    computed once on the whole column.
+    computed once on the whole column. ``kde=True`` adds a density curve
+    per histogram, scaled so its area matches the area of its bars.
 
     Returns
     -------
@@ -85,26 +89,68 @@ def hist(
     edges = bin_edges(values, n_bins)
     opts = BarOptions(pct, labels, title, palette, ax, figsize, rot)
     if hue is None:
-        return _single(values, edges, x, opts)
+        return _single(values, edges, x, opts, kde)
     require_columns(df, hue)
     require_choice("norm", norm, _NORM_ALONG)
-    return _grouped(df, x, hue, edges, norm, opts, hue_order)
+    return _grouped(df, x, hue, edges, norm, opts, hue_order, kde)
+
+
+def _kde_line(
+    ax: Axes,
+    values: np.ndarray,
+    edges: np.ndarray,
+    area: float,
+    color: Any,
+    outline: str,
+) -> None:
+    """Density curve of ``values`` over the bins, scaled to enclose ``area``.
+
+    ``outline`` rims the curve so it stays readable over its own bars.
+
+    Skipped when the values have no spread: a density cannot be fitted.
+    """
+    if np.unique(values).size < 2:
+        return
+    if values.size > KDE_MAX_N:
+        values = np.random.default_rng(0).choice(values, KDE_MAX_N, replace=False)
+    grid = np.linspace(edges[0], edges[-1], KDE_GRID)
+    ax.plot(
+        grid,
+        gaussian_kde(values)(grid) * area,
+        color=color,
+        linewidth=THEME.hist_kde_width,
+        path_effects=[
+            patheffects.withStroke(
+                linewidth=THEME.hist_kde_width + THEME.hist_kde_halo,
+                foreground=outline,
+            )
+        ],
+        zorder=3,
+    )
 
 
 def _single(
-    values: np.ndarray, edges: np.ndarray, x: Hashable, opts: BarOptions
+    values: np.ndarray,
+    edges: np.ndarray,
+    x: Hashable,
+    opts: BarOptions,
+    kde: bool,
 ) -> Axes:
     counts, _ = np.histogram(values, bins=edges)
     pcts = counts / counts.sum() * 100
+    heights = pcts if opts.pct else counts
     ax, fig = axes_or_new(opts.ax, opts.figsize or THEME.figsize)
     container = ax.bar(
         (edges[:-1] + edges[1:]) / 2,
-        pcts if opts.pct else counts,
+        heights,
         width=np.diff(edges) * THEME.hist_fill,
         color=colors(1, opts.palette)[0],
         align="center",
     )
     bar_labels(ax, container, counts, pcts, opts.labels, fontsize=THEME.annotation_size)
+    if kde:
+        area = heights.sum() * (edges[1] - edges[0])
+        _kde_line(ax, values, edges, area, THEME.ink, palettes.BACKGROUND)
     style_bars(
         ax,
         opts,
@@ -122,8 +168,8 @@ def _hue_counts(
     hue: Hashable,
     edges: np.ndarray,
     hue_order: Sequence[Any] | None,
-) -> tuple[list[Any], pd.DataFrame]:
-    """Hue levels (most frequent first) and their histogram counts per bin."""
+) -> tuple[list[Any], list[np.ndarray], pd.DataFrame]:
+    """Hue levels (most frequent first), their values and counts per bin."""
     numbers = pd.to_numeric(df[x], errors="coerce")
     valid = pd.DataFrame({"x": numbers, "hue": df[hue]})
     valid = valid[np.isfinite(numbers.to_numpy(dtype=float))]
@@ -132,13 +178,11 @@ def _hue_counts(
         if hue_order is not None
         else list(valid["hue"].value_counts().index)
     )
+    samples = [valid.loc[valid["hue"] == level, "x"].to_numpy() for level in levels]
     counts = pd.DataFrame(
-        {
-            i: np.histogram(valid.loc[valid["hue"] == level, "x"], bins=edges)[0]
-            for i, level in enumerate(levels)
-        }
+        {i: np.histogram(sample, bins=edges)[0] for i, sample in enumerate(samples)}
     )
-    return levels, counts
+    return levels, samples, counts
 
 
 def _grouped(
@@ -149,8 +193,9 @@ def _grouped(
     norm: Norm,
     opts: BarOptions,
     hue_order: Sequence[Any] | None,
+    kde: bool,
 ) -> Axes:
-    levels, counts = _hue_counts(df, x, hue, edges, hue_order)
+    levels, samples, counts = _hue_counts(df, x, hue, edges, hue_order)
     pcts = shares(counts, _NORM_ALONG[norm]).fillna(0.0)
     heights = pcts if opts.pct else counts
     centers = (edges[:-1] + edges[1:]) / 2
@@ -176,6 +221,9 @@ def _grouped(
             opts.labels,
             fontsize=THEME.small_annotation_size,
         )
+        if kde:
+            area = heights[i].sum() * (edges[1] - edges[0])
+            _kde_line(ax, samples[i], edges, area, color, THEME.ink)
     style_bars(
         ax,
         opts,

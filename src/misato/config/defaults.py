@@ -15,6 +15,11 @@ MAX_PANELS: Final = 20
 #: Range the automatically computed number of histogram bins is clipped to.
 MIN_BINS: Final = 5
 MAX_BINS: Final = 60
+#: Boxplot whiskers reach this many interquartile ranges past the box
+#: (Tukey's fences); values beyond them are the outliers.
+WHISKER_IQR: Final = 1.5
+#: Points at which a histogram's density curve is evaluated.
+KDE_GRID: Final = 200
 
 # --- Normality --------------------------------------------------------
 #: Significance level used when a test is called with ``alpha=None``.

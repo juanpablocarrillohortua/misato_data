@@ -187,6 +187,8 @@ class Theme:
     #: Share of each bin a histogram bar fills (alone, and split by hue).
     hist_fill: float = 0.98
     grouped_hist_fill: float = 0.9
+    hist_kde_width: float = 2.0
+    hist_kde_halo: float = 1.6
     grouped_bar_width: float = 0.7
     bar_label_padding: float = 4.0
     headroom: float = 0.05
@@ -210,9 +212,10 @@ class Theme:
     box_width: float = 0.45
     box_linewidth: float = 1.2
     box_alpha: float = 0.75
-    point_alpha: float = 0.3
-    point_size: float = 3.5
-    jitter: float = 0.2
+    outlier_size: float = 34.0
+    outlier_alpha: float = 0.9
+    outlier_edge_width: float = 0.9
+    jitter: float = 0.08
     box_figsize: tuple[float, float] = (10.0, 6.0)
     box_figsize_horizontal: tuple[float, float] = (10.0, 7.0)
 

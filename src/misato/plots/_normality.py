@@ -19,6 +19,7 @@ from misato.config.defaults import (
     LILLIEFORS_P_FLOOR,
     NORMALITY_MAX_BINS,
     NORMALITY_MIN_BINS,
+    WHISKER_IQR,
 )
 from misato.config.theme import THEME
 from misato.stats.normality import NormalityReport, TestResult
@@ -139,7 +140,8 @@ def _box_panel(
     xs, n = report.values, report.n
     ax.grid(axis="x", color=THEME.grid, linestyle="-", linewidth=1, zorder=0)
     # Tukey fences in the original space; xs is sorted, so binary search.
-    low, high = report.q1 - 1.5 * report.iqr, report.q3 + 1.5 * report.iqr
+    reach = WHISKER_IQR * report.iqr
+    low, high = report.q1 - reach, report.q3 + reach
     i_low = int(np.searchsorted(xs, low, side="left"))
     i_high = int(np.searchsorted(xs, high, side="right"))
     outliers = np.concatenate([xs[:i_low], xs[i_high:]])
